@@ -1,0 +1,23 @@
+{
+  "appId": "app.aurabusiness.global",
+  "appName": "AuraBusiness",
+  "webDir": "www",
+  "server": {
+    "url": "https://aurabusiness-app.pages.dev",
+    "androidScheme": "https",
+    "allowNavigation": [
+      "aurabusiness-app.pages.dev",
+      "*.aurabusiness-app.pages.dev",
+      "aurafinance-app.pages.dev",
+      "aura-api.aurafinance.workers.dev",
+      "generativelanguage.googleapis.com",
+      "buy.stripe.com",
+      "aistudio.google.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

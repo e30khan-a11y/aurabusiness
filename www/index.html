@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AuraBusiness — Invoices, Tradie, Freelancer & Rideshare</title>
+  <meta name="theme-color" content="#0ea5e9" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="business.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">B</div>
+        <div>
+          <div class="brand-title">AuraBusiness</div>
+          <div class="brand-sub" id="ab-brand-sub">Global Business OS</div>
+        </div>
+      </div>
+
+      <div class="mode-box">
+        <div class="mode-label">Work Mode</div>
+        <button type="button" class="mode-btn active" data-mode="freelancer">💼 Freelancer / Business</button>
+        <button type="button" class="mode-btn" data-mode="tradie">🔧 Tradie / Contractor</button>
+        <button type="button" class="mode-btn" data-mode="uber">🚗 Uber / Rideshare / Gig</button>
+      </div>
+
+      <ul class="nav-list" id="ab-nav">
+        <li class="nav-item active" data-tab="dashboard">📊 <span>Dashboard &amp; Tax Vault</span></li>
+        <li class="nav-item" data-tab="invoices">🎙️ <span>Voice Invoices</span></li>
+        <li class="nav-item" data-tab="crm">👥 <span>Clients &amp; Timer</span></li>
+        <li class="nav-item" data-tab="receipts">📸 <span>Receipts &amp; Expenses</span></li>
+        <li class="nav-item" data-tab="gig">🚗 <span>Rideshare &amp; GPS Log</span></li>
+        <li class="nav-item" data-tab="ledger">💸 <span>Business Ledger &amp; CSV</span></li>
+        <li class="nav-item" data-tab="tax">🧾 <span>Tax &amp; P&amp;L Pack</span></li>
+        <li class="nav-item" data-tab="settings">⚙️ <span>Settings &amp; AI Key</span></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn primary" id="ab-pricing-btn">👑 Plan: $5/mo or $50/yr</button>
+        <a href="https://aurafinance-app.pages.dev" target="_blank" rel="noopener" class="btn">👤 Open AuraFinance Personal →</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="ab-page-title">Business Command Centre</h1>
+          <p id="ab-page-sub">Invoices, CRM, Receipts, GPS Mileage &amp; Tax Vault</p>
+        </div>
+        <div class="topbar-actions">
+          <select id="ab-mobile-mode" class="select mobile-only-ctrl" style="width:auto;padding:7px 9px;" aria-label="Work Mode">
+            <option value="freelancer">💼 Freelancer</option>
+            <option value="tradie">🔧 Tradie</option>
+            <option value="uber">🚗 Uber / Gig</option>
+          </select>
+          <button type="button" class="pill-btn" id="ab-country-btn">🌍 Country</button>
+          <select id="ab-lang-select" class="select" style="width:auto;padding:7px 9px;">
+            <option value="en">🌐 EN</option>
+            <option value="fa">🇮🇷 FA</option>
+            <option value="ar">🇸🇦 AR</option>
+            <option value="hi">🇮🇳 HI</option>
+            <option value="id">🇮🇩 ID</option>
+            <option value="de">🇩🇪 DE</option>
+            <option value="fr">🇫🇷 FR</option>
+            <option value="es">🇪🇸 ES</option>
+            <option value="it">🇮🇹 IT</option>
+            <option value="pt">🇵🇹 PT</option>
+            <option value="tr">🇹🇷 TR</option>
+            <option value="zh">🇨🇳 ZH</option>
+            <option value="ja">🇯🇵 JA</option>
+            <option value="ko">🇰🇷 KO</option>
+            <option value="vi">🇻🇳 VI</option>
+            <option value="ru">🇷🇺 RU</option>
+          </select>
+          <button type="button" class="pill-btn" id="ab-top-pricing-btn" title="Plan & Pricing">👑</button>
+          <button type="button" class="pill-btn" id="ab-top-settings-btn" title="Settings & AI Key">⚙️</button>
+          <button type="button" class="pill-btn" id="ab-theme-btn" title="Toggle Light/Dark">🌗</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="tab-panel active" id="tab-dashboard"></section>
+      <!-- INVOICES -->
+      <section class="tab-panel" id="tab-invoices"></section>
+      <!-- CRM & TIMER -->
+      <section class="tab-panel" id="tab-crm"></section>
+      <!-- RECEIPTS -->
+      <section class="tab-panel" id="tab-receipts"></section>
+      <!-- RIDESHARE & GPS -->
+      <section class="tab-panel" id="tab-gig"></section>
+      <!-- LEDGER & CSV -->
+      <section class="tab-panel" id="tab-ledger"></section>
+      <!-- TAX & P&L PACK -->
+      <section class="tab-panel" id="tab-tax"></section>
+      <!-- SETTINGS & BYOK AI -->
+      <section class="tab-panel" id="tab-settings"></section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav" id="ab-mobile-nav">
+    <button type="button" class="m-nav-btn active" data-tab="dashboard"><span>📊</span><span>Home</span></button>
+    <button type="button" class="m-nav-btn" data-tab="invoices"><span>🎙️</span><span>Invoice</span></button>
+    <button type="button" class="m-nav-btn" data-tab="receipts"><span>📸</span><span>Receipts</span></button>
+    <button type="button" class="m-nav-btn" data-tab="gig"><span>🚗</span><span>GPS</span></button>
+    <button type="button" class="m-nav-btn" data-tab="tax"><span>🧾</span><span>Tax</span></button>
+    <button type="button" class="m-nav-btn" data-tab="ledger"><span>💸</span><span>Ledger</span></button>
+  </nav>
+
+  <!-- Country Modal -->
+  <div class="modal-backdrop" id="ab-country-modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;">🌍 Country &amp; Currency Pack (25+ Nations)</h3>
+        <button type="button" class="btn sm" id="ab-cm-close">✕</button>
+      </div>
+      <input type="text" dir="auto" id="ab-cm-search" class="input" placeholder="Search country or currency..." />
+      <div class="country-grid" id="ab-cm-grid"></div>
+    </div>
+  </div>
+
+  <!-- Pricing Modal ($5/mo or $50/yr — No All-Access) -->
+  <div class="modal-backdrop" id="ab-pricing-modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;">👑 AuraBusiness — Simple Pricing</h3>
+        <button type="button" class="btn sm" id="ab-pm-close">✕</button>
+      </div>
+      <p class="sub" style="margin-top:0;">One plan covers Freelancer, Tradie, Contractor &amp; Rideshare/Gig features worldwide.</p>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="card">
+          <h3>Monthly Plan</h3>
+          <div class="kpi-val">$5 <span class="sub">/ month</span></div>
+          <ul class="sub" style="padding-inline-start:18px;line-height:1.7;">
+            <li>Voice-to-Invoice &amp; PDF A4 Studio</li>
+            <li>Client CRM, Job Timer &amp; Receipts</li>
+            <li>Rideshare Tax + GPS Mileage Logbook</li>
+            <li>BYOK Free Gemini API Key support</li>
+          </ul>
+          <button type="button" class="btn primary" id="ab-pay-monthly" style="width:100%;">Start Monthly ($5/mo)</button>
+        </div>
+        <div class="card" style="border-color:rgba(16,185,129,0.5);">
+          <h3>Annual Plan <span class="badge ok">Save $10</span></h3>
+          <div class="kpi-val green">$50 <span class="sub">/ year</span></div>
+          <ul class="sub" style="padding-inline-start:18px;line-height:1.7;">
+            <li>Everything in Monthly (2 months free)</li>
+            <li>25 Countries &amp; 16 Languages included</li>
+            <li>Tax &amp; P&amp;L Accountant CSV Packs</li>
+            <li>$0 AI cost with your own Gemini key</li>
+          </ul>
+          <button type="button" class="btn primary" id="ab-pay-yearly" style="width:100%;">Start Annual ($50/yr)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="global_countries.js"></script>
+  <script src="business.js"></script>
+  <script src="business_ai.js"></script>
+</body>
+</html>
