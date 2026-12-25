@@ -23,10 +23,19 @@ body.light {
 html, body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior-x: none;
   background: var(--bg);
   color: var(--text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   min-height: 100vh;
+}
+.app-shell, .main, .card, .tab-panel, .grid-2, .grid-4, .grid-2 > *, .grid-4 > *, .topbar, .topbar > * {
+  min-width: 0;
+  max-width: 100%;
 }
 body.rtl { direction: rtl; text-align: right; }
 
@@ -315,14 +324,18 @@ body.rtl { direction: rtl; text-align: right; }
 /* Mobile Floating Bottom Nav — Centered & Larger (AuraCare Style!) */
 .mobile-nav { display: none; }
 @media (max-width: 900px) {
-  .app-shell { grid-template-columns: 1fr; }
+  .app-shell { display: block; width: 100%; max-width: 100vw; overflow-x: hidden; }
   .sidebar { display: none; }
-  .mobile-modes-strip { display: flex; }
+  .mobile-modes-strip { display: flex; max-width: 100%; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid-2 { grid-template-columns: 1fr; }
-  .main { padding: calc(env(safe-area-inset-top, 0px) + 34px) 12px 110px; }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .main { width: 100%; max-width: 100vw; padding: calc(env(safe-area-inset-top, 0px) + 34px) 12px 110px; overflow-x: hidden; }
   .topbar { padding: 13px 14px; }
-  .topbar h1 { font-size: 1.24rem; }
+  .topbar h1 { font-size: 1.24rem; word-break: break-word; }
+  .card { padding: 13px; }
+  .inv-sheet { padding: 14px; overflow-x: auto; max-width: 100%; }
+  .inv-table { font-size: 0.78rem; }
   .mobile-nav {
     position: fixed;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
@@ -419,4 +432,4 @@ body.rtl { direction: rtl; text-align: right; }
 .ab-msg.user { align-self: flex-end; background: #0ea5e9; color: #fff; }
 .ab-ai-input-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
 .ab-ai-textarea { flex: 1; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.86rem; resize: none; unicode-bidi: plaintext; font-family: inherit; }
-.ab-ptr-pill { position: fixed; top: 0; left: 50%; transform: translate(-50%, -80px); z-index: 9999; padding: 6px 14px; border-radius: 999px; background: #0ea5e9; color: #fff; font-size: 0.78rem; font-weight: 700; transition: transform 0.12s ease; pointer-events: none; }
+.ab-ptr-pill { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 18px); left: 50%; transform: translate(-50%, -110px); z-index: 9999; padding: 9px 18px; border-radius: 999px; background: #0ea5e9; color: #fff; font-size: 0.84rem; font-weight: 800; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 8px 24px rgba(0,0,0,0.4); transition: transform 0.16s ease; pointer-events: auto; cursor: pointer; }

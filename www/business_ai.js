@@ -254,39 +254,66 @@
       return false;
     };
 
-    // Pull-to-Refresh at top of page
-    let startY = 0, pulling = false, ready = false;
-    const pill = document.createElement('div');
+    // Pull-to-Show Tap-to-Refresh (click to refresh; auto-hides after 2s or on next touch/scroll)
+    let startY = 0, pulling = false, armed = false, hideTimer = null;
+    const pill = document.createElement('button');
+    pill.type = 'button';
     pill.className = 'ab-ptr-pill no-print';
-    pill.textContent = '↓ Pull to refresh';
+    pill.textContent = '↻ Tap to Refresh';
     document.body.appendChild(pill);
 
+    const hidePill = () => {
+      if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      armed = false;
+      pill.style.transform = 'translate(-50%, -110px)';
+    };
+
+    pill.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      pill.textContent = '🔄 Refreshing...';
+      try { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } catch (_) {}
+      setTimeout(() => location.reload(), 180);
+    });
+
     document.addEventListener('touchstart', (e) => {
+      if (e.target === pill || pill.contains(e.target)) return;
+      if (armed) hidePill();
       if (window.scrollY > 4) return;
       if ($('ab-ai-panel')?.classList.contains('open')) return;
       if ($('ab-country-modal')?.classList.contains('open') || $('ab-pricing-modal')?.classList.contains('open')) return;
       if (e.target.closest('input, textarea, select, .modal-card')) return;
       startY = e.touches[0].clientY;
-      pulling = true; ready = false;
+      pulling = true;
     }, { passive: true });
+
     document.addEventListener('touchmove', (e) => {
       if (!pulling) return;
       const dy = e.touches[0].clientY - startY;
-      if (dy <= 12) { pill.style.transform = 'translate(-50%,-80px)'; ready = false; return; }
-      ready = dy >= 85;
-      pill.textContent = ready ? '↻ Release to refresh' : '↓ Pull to refresh';
-      pill.style.transform = `translate(-50%, ${Math.min(64, dy * 0.45)}px)`;
+      if (dy <= 14) { if (!armed) hidePill(); return; }
+      if (dy >= 55) {
+        armed = true;
+        pill.textContent = '↻ Tap to Refresh';
+        pill.style.transform = 'translate(-50%, 16px)';
+      } else {
+        pill.textContent = '↓ Pull for Refresh';
+        pill.style.transform = `translate(-50%, ${Math.min(16, dy - 40)}px)`;
+      }
     }, { passive: true });
-    document.addEventListener('touchend', async () => {
+
+    document.addEventListener('touchend', () => {
       if (!pulling) return;
       pulling = false;
-      if (ready) {
-        pill.textContent = '🔄 Updating...';
-        try { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } catch (_) {}
-        setTimeout(() => location.reload(), 200);
+      if (armed) {
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(hidePill, 2000);
       } else {
-        pill.style.transform = 'translate(-50%,-80px)';
+        hidePill();
       }
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      if (armed && window.scrollY > 6) hidePill();
     }, { passive: true });
   }
 
