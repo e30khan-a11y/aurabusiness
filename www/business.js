@@ -1055,12 +1055,29 @@
       const acc = localStorage.getItem(ACCENT_KEY);
       if (acc) document.documentElement.style.setProperty('--accent', acc);
     };
+    const GOOGLE_G_SVG = '<svg width="15" height="15" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+    const USER_AVATAR_KEY = 'aurabusiness_user_avatar_v1';
+    const USER_NAME_KEY = 'aurabusiness_user_name_v1';
+
     const syncSubAndUserUI = () => {
       const isVip = localStorage.getItem(VIP_KEY) === 'ehsunny';
       const email = (localStorage.getItem(USER_EMAIL_KEY) || '').trim();
-      if ($('ab-user-btn')) $('ab-user-btn').textContent = email ? `👤 ${email.split('@')[0].slice(0, 8)}` : '👤';
-      if ($('ab-acc-status')) $('ab-acc-status').textContent = email ? `Signed in as ${email}` : 'Sign in with Google or email to sync your business profile and subscription.';
-      if ($('ab-acc-email')) $('ab-acc-email').value = email;
+      const pic = (localStorage.getItem(USER_AVATAR_KEY) || '').trim();
+      const fullName = (localStorage.getItem(USER_NAME_KEY) || '').trim();
+      const uBtn = $('ab-user-btn');
+      if (uBtn) {
+        if (email) {
+          const initials = (fullName || email.split('@')[0]).split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || email.slice(0, 2).toUpperCase();
+          uBtn.innerHTML = pic
+            ? `<img src="${esc(pic)}" alt="${esc(initials)}" style="width:22px;height:22px;border-radius:50%;object-fit:cover;display:block;" onerror="this.outerHTML='<span style=\\'font-weight:800;font-size:0.74rem;\\'>${esc(initials)}</span>'" />`
+            : `<span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:0.72rem;">${esc(initials)}</span>`;
+          uBtn.style.padding = '4px 6px';
+        } else {
+          uBtn.innerHTML = GOOGLE_G_SVG;
+          uBtn.style.padding = '6px 9px';
+        }
+      }
+      if ($('ab-acc-status')) $('ab-acc-status').textContent = email ? `Signed in as ${email}` : 'Sign in with Google (Gmail) to link your business profile and subscription.';
       if ($('ab-acc-signout')) $('ab-acc-signout').style.display = email ? 'inline-flex' : 'none';
       if ($('ab-sub-status-banner')) {
         $('ab-sub-status-banner').innerHTML = isVip
@@ -1105,7 +1122,10 @@
     $('ab-acc-close')?.addEventListener('click', () => $('ab-account-modal').classList.remove('open'));
     const applyGoogleSession = (session) => {
       if (session && session.user && session.user.email) {
+        const meta = session.user.user_metadata || {};
         localStorage.setItem(USER_EMAIL_KEY, session.user.email);
+        localStorage.setItem(USER_AVATAR_KEY, meta.avatar_url || meta.picture || '');
+        localStorage.setItem(USER_NAME_KEY, meta.full_name || meta.name || '');
         syncSubAndUserUI();
         $('ab-account-modal')?.classList.remove('open');
       }
@@ -1142,13 +1162,19 @@
       if (!abSupabase) { alert('Google Auth SDK is loading — please try again.'); return; }
       const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
       if (isNativeApp) {
-        const redirectTo = 'https://aurabusiness-app.pages.dev/?app_auth=1';
+        const redirectTo = 'app.aurabusiness.global://auth-callback';
         const { data, error } = await abSupabase.auth.signInWithOAuth({
           provider: 'google',
           options: { redirectTo, skipBrowserRedirect: true }
         });
         if (error) { alert(error.message); return; }
-        if (data && data.url) window.open(data.url, '_system');
+        if (data && data.url) {
+          if (window.AuraBusinessNative && typeof window.AuraBusinessNative.openExternalUrl === 'function') {
+            window.AuraBusinessNative.openExternalUrl(data.url);
+          } else {
+            window.open(data.url, '_system');
+          }
+        }
         return;
       }
       const { error } = await abSupabase.auth.signInWithOAuth({
@@ -1160,6 +1186,8 @@
     $('ab-acc-signout')?.addEventListener('click', async () => {
       if (abSupabase) await abSupabase.auth.signOut().catch(() => {});
       localStorage.removeItem(USER_EMAIL_KEY);
+      localStorage.removeItem(USER_AVATAR_KEY);
+      localStorage.removeItem(USER_NAME_KEY);
       syncSubAndUserUI();
     });
     $('ab-promo-apply')?.addEventListener('click', () => {

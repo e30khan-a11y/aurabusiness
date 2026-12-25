@@ -202,6 +202,20 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void openExternalUrl(String url) {
+            if (url == null || url.isEmpty()) return;
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) {
+                    showToast("Unable to open browser: " + e.getMessage());
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void checkForUpdate() {
             executor.execute(() -> {
                 try {

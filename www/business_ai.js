@@ -247,6 +247,14 @@
         $('ab-pm-close')?.click();
         return true;
       }
+      if ($('ab-display-modal')?.classList.contains('open')) {
+        $('ab-dm-close')?.click();
+        return true;
+      }
+      if ($('ab-account-modal')?.classList.contains('open')) {
+        $('ab-acc-close')?.click();
+        return true;
+      }
       if (window.AuraBusinessAPI && window.AuraBusinessAPI.getActiveTab() !== 'dashboard') {
         window.AuraBusinessAPI.switchTab('dashboard');
         return true;
