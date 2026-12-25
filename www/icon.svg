@@ -6,17 +6,10 @@
     </filter>
   </defs>
   <g clip-path="url(#r)">
-    <!-- Diagonal 50/50 Black & Red Split -->
     <polygon points="0,0 512,0 0,512" fill="#0B0D12"/>
     <polygon points="512,0 512,512 0,512" fill="#DC2626"/>
-    <!-- Subtle glossy diagonal sheen -->
     <line x1="512" y1="0" x2="0" y2="512" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>
-    <!-- Top Ai: Big White A + Small Green i -->
-    <g filter="url(#sh)">
-      <text x="242" y="222" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="900" font-size="152" fill="#FFFFFF">A</text>
-      <text x="318" y="222" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="900" font-size="94" fill="#22C55E">i</text>
-    </g>
-    <!-- Bottom White Business -->
-    <text x="256" y="348" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="900" font-size="96" letter-spacing="-1" fill="#FFFFFF" filter="url(#sh)">Business</text>
+    <text x="256" y="218" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="900" font-size="136" letter-spacing="1" fill="#FFFFFF" filter="url(#sh)">Aura</text>
+    <text x="256" y="346" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="900" font-size="94" letter-spacing="-1" fill="#FFFFFF" filter="url(#sh)">Business</text>
   </g>
 </svg>

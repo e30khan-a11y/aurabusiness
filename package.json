@@ -1,6 +1,6 @@
 {
   "name": "aurabusiness",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "description": "AuraBusiness Global — Standalone Android APK & Web App (Invoices, Tradie, Freelancer, Rideshare) with Auto Web Updates & In-App Self-Updater",
   "dependencies": {
