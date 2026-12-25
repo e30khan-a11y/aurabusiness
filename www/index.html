@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>AuraBusiness — Invoices, Tradie, Freelancer & Rideshare</title>
+  <title>AuraBusiness — Invoices, Tradie, Uber, NDIS, Freelancer & E-Commerce</title>
   <meta name="theme-color" content="#0ea5e9" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
@@ -11,7 +11,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Sidebar -->
+    <!-- Sidebar (Desktop) -->
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-logo">B</div>
@@ -22,18 +22,24 @@
       </div>
 
       <div class="mode-box">
-        <div class="mode-label">Work Mode</div>
-        <button type="button" class="mode-btn active" data-mode="freelancer">💼 Freelancer / Business</button>
-        <button type="button" class="mode-btn" data-mode="tradie">🔧 Tradie / Contractor</button>
-        <button type="button" class="mode-btn" data-mode="uber">🚗 Uber / Rideshare / Gig</button>
+        <div class="mode-label">Global Work Modes</div>
+        <button type="button" class="mode-btn active" data-mode="tradie">🔧 Tradie / Contractor</button>
+        <button type="button" class="mode-btn" data-mode="uber">🚗 Uber / DiDi / Rideshare</button>
+        <button type="button" class="mode-btn" data-mode="freelancer">💻 Freelancer / Consultant</button>
+        <button type="button" class="mode-btn" data-mode="ndis">🩺 NDIS / Care Worker</button>
+        <button type="button" class="mode-btn" data-mode="ecommerce">🛍️ E-Commerce / Retail</button>
+        <button type="button" class="mode-btn" data-mode="creator">📸 Creator / Home Services</button>
       </div>
 
       <ul class="nav-list" id="ab-nav">
         <li class="nav-item active" data-tab="dashboard">📊 <span>Dashboard &amp; Tax Vault</span></li>
-        <li class="nav-item" data-tab="invoices">🎙️ <span>Voice Invoices</span></li>
-        <li class="nav-item" data-tab="crm">👥 <span>Clients &amp; Timer</span></li>
-        <li class="nav-item" data-tab="receipts">📸 <span>Receipts &amp; Expenses</span></li>
+        <li class="nav-item" data-tab="invoices">🎙️ <span>Voice Invoices (12 Themes)</span></li>
+        <li class="nav-item" data-tab="ndis">🩺 <span>NDIS / Care Shifts</span></li>
+        <li class="nav-item" data-tab="crm">👥 <span>Clients &amp; Job Timer</span></li>
+        <li class="nav-item" data-tab="receipts">📸 <span>Receipts &amp; Vision OCR</span></li>
         <li class="nav-item" data-tab="gig">🚗 <span>Rideshare &amp; GPS Log</span></li>
+        <li class="nav-item" data-tab="reconcile">⚡ <span>Bank Reconcile</span></li>
+        <li class="nav-item" data-tab="toolkit">🧰 <span>Tax Toolkit (WFH &amp; ID)</span></li>
         <li class="nav-item" data-tab="ledger">💸 <span>Business Ledger &amp; CSV</span></li>
         <li class="nav-item" data-tab="tax">🧾 <span>Tax &amp; P&amp;L Pack</span></li>
         <li class="nav-item" data-tab="settings">⚙️ <span>Settings &amp; AI Key</span></li>
@@ -41,7 +47,7 @@
 
       <div class="sidebar-footer">
         <button type="button" class="btn primary" id="ab-pricing-btn">👑 Plan: $5/mo or $50/yr</button>
-        <a href="https://aurafinance-app.pages.dev" target="_blank" rel="noopener" class="btn">👤 Open AuraFinance Personal →</a>
+        <a href="https://aurafinance-app.pages.dev" target="_blank" rel="noopener" class="btn">👤 AuraFinance Personal →</a>
       </div>
     </aside>
 
@@ -49,15 +55,10 @@
     <main class="main">
       <header class="topbar">
         <div>
-          <h1 id="ab-page-title">Business Command Centre</h1>
-          <p id="ab-page-sub">Invoices, CRM, Receipts, GPS Mileage &amp; Tax Vault</p>
+          <h1 id="ab-page-title">Tradie &amp; Contractor Hub</h1>
+          <p id="ab-page-sub">Quotes, 12-Theme Invoices, CRM, Receipts, GPS &amp; Tax Vault</p>
         </div>
         <div class="topbar-actions">
-          <select id="ab-mobile-mode" class="select mobile-only-ctrl" style="width:auto;padding:7px 9px;" aria-label="Work Mode">
-            <option value="freelancer">💼 Freelancer</option>
-            <option value="tradie">🔧 Tradie</option>
-            <option value="uber">🚗 Uber / Gig</option>
-          </select>
           <button type="button" class="pill-btn" id="ab-country-btn">🌍 Country</button>
           <select id="ab-lang-select" class="select" style="width:auto;padding:7px 9px;">
             <option value="en">🌐 EN</option>
@@ -83,33 +84,38 @@
         </div>
       </header>
 
-      <!-- DASHBOARD -->
+      <!-- Mobile Horizontal Work Mode Switcher (All 6 Professions, 1-Tap!) -->
+      <div class="mobile-modes-strip no-print" id="ab-mobile-modes">
+        <button type="button" class="m-mode-chip active" data-mode="tradie">🔧 Tradie</button>
+        <button type="button" class="m-mode-chip" data-mode="uber">🚗 Uber / DiDi</button>
+        <button type="button" class="m-mode-chip" data-mode="freelancer">💻 Freelancer</button>
+        <button type="button" class="m-mode-chip" data-mode="ndis">🩺 NDIS / Care</button>
+        <button type="button" class="m-mode-chip" data-mode="ecommerce">🛍️ E-Commerce</button>
+        <button type="button" class="m-mode-chip" data-mode="creator">📸 Creator / Services</button>
+      </div>
+
+      <!-- TAB PANELS -->
       <section class="tab-panel active" id="tab-dashboard"></section>
-      <!-- INVOICES -->
       <section class="tab-panel" id="tab-invoices"></section>
-      <!-- CRM & TIMER -->
+      <section class="tab-panel" id="tab-ndis"></section>
       <section class="tab-panel" id="tab-crm"></section>
-      <!-- RECEIPTS -->
       <section class="tab-panel" id="tab-receipts"></section>
-      <!-- RIDESHARE & GPS -->
       <section class="tab-panel" id="tab-gig"></section>
-      <!-- LEDGER & CSV -->
+      <section class="tab-panel" id="tab-reconcile"></section>
+      <section class="tab-panel" id="tab-toolkit"></section>
       <section class="tab-panel" id="tab-ledger"></section>
-      <!-- TAX & P&L PACK -->
       <section class="tab-panel" id="tab-tax"></section>
-      <!-- SETTINGS & BYOK AI -->
       <section class="tab-panel" id="tab-settings"></section>
     </main>
   </div>
 
-  <!-- Mobile Bottom Nav -->
+  <!-- Centered Larger Floating Mobile Bottom Nav (AuraCare Style!) -->
   <nav class="mobile-nav" id="ab-mobile-nav">
     <button type="button" class="m-nav-btn active" data-tab="dashboard"><span>📊</span><span>Home</span></button>
     <button type="button" class="m-nav-btn" data-tab="invoices"><span>🎙️</span><span>Invoice</span></button>
-    <button type="button" class="m-nav-btn" data-tab="receipts"><span>📸</span><span>Receipts</span></button>
-    <button type="button" class="m-nav-btn" data-tab="gig"><span>🚗</span><span>GPS</span></button>
-    <button type="button" class="m-nav-btn" data-tab="tax"><span>🧾</span><span>Tax</span></button>
-    <button type="button" class="m-nav-btn" data-tab="ledger"><span>💸</span><span>Ledger</span></button>
+    <button type="button" class="m-nav-btn" data-tab="ndis"><span>🩺</span><span>NDIS</span></button>
+    <button type="button" class="m-nav-btn" data-tab="gig"><span>🚗</span><span>Uber/GPS</span></button>
+    <button type="button" class="m-nav-btn" data-tab="toolkit"><span>🧰</span><span>Tools</span></button>
   </nav>
 
   <!-- Country Modal -->
@@ -131,16 +137,16 @@
         <h3 style="margin:0;">👑 AuraBusiness — Simple Pricing</h3>
         <button type="button" class="btn sm" id="ab-pm-close">✕</button>
       </div>
-      <p class="sub" style="margin-top:0;">One plan covers Freelancer, Tradie, Contractor &amp; Rideshare/Gig features worldwide.</p>
+      <p class="sub" style="margin-top:0;">One simple plan covers Tradie, Uber/DiDi, Freelancer, NDIS/Care, E-Commerce &amp; Creator modes worldwide.</p>
       <div class="grid-2" style="margin-top:12px;">
         <div class="card">
           <h3>Monthly Plan</h3>
           <div class="kpi-val">$5 <span class="sub">/ month</span></div>
           <ul class="sub" style="padding-inline-start:18px;line-height:1.7;">
-            <li>Voice-to-Invoice &amp; PDF A4 Studio</li>
-            <li>Client CRM, Job Timer &amp; Receipts</li>
-            <li>Rideshare Tax + GPS Mileage Logbook</li>
-            <li>BYOK Free Gemini API Key support</li>
+            <li>12-Theme Voice-to-Invoice &amp; Quotes PDF</li>
+            <li>NDIS 2025–26 Shifts + PRODA CSV &amp; Care Hub</li>
+            <li>Uber/DiDi Rideshare Tax + Real GPS Logbook</li>
+            <li>CRM, Timer, Vision OCR, Reconcile &amp; Tax Toolkit</li>
           </ul>
           <button type="button" class="btn primary" id="ab-pay-monthly" style="width:100%;">Start Monthly ($5/mo)</button>
         </div>
@@ -151,7 +157,7 @@
             <li>Everything in Monthly (2 months free)</li>
             <li>25 Countries &amp; 16 Languages included</li>
             <li>Tax &amp; P&amp;L Accountant CSV Packs</li>
-            <li>$0 AI cost with your own Gemini key</li>
+            <li>$0 AI cost with your free Gemini key</li>
           </ul>
           <button type="button" class="btn primary" id="ab-pay-yearly" style="width:100%;">Start Annual ($50/yr)</button>
         </div>
@@ -160,6 +166,7 @@
   </div>
 
   <script src="global_countries.js"></script>
+  <script src="business_extras.js"></script>
   <script src="business.js"></script>
   <script src="business_ai.js"></script>
 </body>

@@ -1,8 +1,9 @@
-const CACHE_NAME = 'aurabusiness-v2';
+const CACHE_NAME = 'aurabusiness-v3';
 const ASSETS = [
   './',
   './index.html',
   './business.css',
+  './business_extras.js',
   './business.js',
   './business_ai.js',
   './global_countries.js',

@@ -59,11 +59,16 @@
       ],
       draftInv: {
         num: 'INV-1003',
+        docType: 'invoice',
         client: 'Valued Client',
         address: c.name,
         dueDays: 7,
         includeTax: true,
-        theme: 'ocean',
+        taxMode: 'exclusive',
+        discountPct: 0,
+        depositPaid: 0,
+        theme: 'nordic-blue',
+        scope: 'All materials, labour & standard warranty included.',
         notes: 'Thank you for your business.',
         items: [{ desc: 'Service / Labour', qty: 2, rate: sc(65) }]
       }
@@ -118,10 +123,13 @@
 
   const AB_I18N = {
     dashboard: { en:'Dashboard & Tax Vault', fa:'داشبورد و صندوق مالیات', ar:'لوحة التحكم والضرائب', hi:'डैशबोर्ड और टैक्स वॉल्ट', id:'Beranda & Tabungan Pajak', de:'Dashboard & Steuern', fr:'Tableau de bord', es:'Panel e Impuestos', it:'Dashboard e Tasse', pt:'Painel e Impostos', tr:'Panel ve Vergi Kasası', zh:'仪表板与税务', ja:'ダッシュボード', ko:'대시보드 및 세금', vi:'Tổng quan & Thuế', ru:'Обзор и налоги' },
-    invoices: { en:'Voice Invoices', fa:'فاکتور صوتی و PDF', ar:'الفواتير الصوتية', hi:'वॉइस इनवॉइस', id:'Faktur Suara', de:'Sprachrechnungen', fr:'Factures vocales', es:'Facturas por voz', it:'Fatture vocali', pt:'Faturas por voz', tr:'Sesli Faturalar', zh:'语音发票', ja:'音声請求書', ko:'음성 청구서', vi:'Hóa đơn giọng nói', ru:'Голосовые счета' },
+    invoices: { en:'Invoices & Quotes', fa:'فاکتور و پیش‌فاکتور', ar:'الفواتير وعروض الأسعار', hi:'इनवॉइस और कोट्स', id:'Faktur & Penawaran', de:'Rechnungen & Angebote', fr:'Factures & Devis', es:'Facturas y Presupuestos', it:'Fatture e Preventivi', pt:'Faturas e Orçamentos', tr:'Faturalar ve Teklifler', zh:'发票与报价单', ja:'請求書・見積書', ko:'청구서 및 견적서', vi:'Hóa đơn & Báo giá', ru:'Счета и сметы' },
+    ndis: { en:'NDIS & Care Shifts', fa:'شیفت NDIS و مراقبت', ar:'نوبات الرعاية و NDIS', hi:'NDIS और केयर शिफ्ट', id:'Shift Care & NDIS', de:'Pflege- & NDIS-Schichten', fr:'Gardes & Soins NDIS', es:'Turnos NDIS y Cuidado', it:'Turni Assistenza NDIS', pt:'Turnos NDIS e Cuidados', tr:'NDIS ve Bakım Vardiyası', zh:'NDIS 与护理排班', ja:'NDIS・介護シフト', ko:'NDIS 및 케어 근무', vi:'Ca chăm sóc & NDIS', ru:'Смены NDIS и уход' },
     crm: { en:'Clients & Timer', fa:'مشتریان و تایمر کار', ar:'العملاء والمؤقت', hi:'ग्राहक और टाइमर', id:'Klien & Timer', de:'Kunden & Timer', fr:'Clients & Chrono', es:'Clientes y Cronómetro', it:'Clienti e Timer', pt:'Clientes e Timer', tr:'Müşteriler ve Sayaç', zh:'客户与计时器', ja:'顧客・タイマー', ko:'고객 및 타이머', vi:'Khách hàng & Hẹn giờ', ru:'Клиенты и таймер' },
-    receipts: { en:'Receipts & Expenses', fa:'رسیدها و هزینه‌ها', ar:'الإيصالات والمصاريف', hi:'रसीदें और खर्च', id:'Struk & Pengeluaran', de:'Belege & Ausgaben', fr:'Reçus & Dépenses', es:'Recibos y Gastos', it:'Ricevute e Spese', pt:'Recibos e Despesas', tr:'Fişler ve Giderler', zh:'收据与支出', ja:'領収書・経費', ko:'영수증 및 경비', vi:'Hóa đơn & Chi phí', ru:'Чеки и расходы' },
-    gig: { en:'Rideshare & GPS Log', fa:'رانندگان و GPS', ar:'الرحلات وسجل GPS', hi:'राइडशेयर और GPS लॉग', id:'Driver & Log GPS', de:'Fahrtenbuch & GPS', fr:'Trajets & GPS', es:'Viajes y GPS', it:'Viaggi e GPS', pt:'Corridas e GPS', tr:'Sürücü ve GPS', zh:'网约车与GPS记录', ja:'配車・GPS記録', ko:'운행 및 GPS 기록', vi:'Tài xế & Nhật ký GPS', ru:'Поездки и GPS' },
+    receipts: { en:'Receipts & OCR', fa:'رسیدها و اسکن OCR', ar:'الإيصالات ومسح OCR', hi:'रसीदें और OCR', id:'Struk & OCR', de:'Belege & OCR', fr:'Reçus & OCR', es:'Recibos y OCR', it:'Ricevute e OCR', pt:'Recibos e OCR', tr:'Fişler ve OCR', zh:'收据与OCR扫描', ja:'領収書・OCR', ko:'영수증 및 OCR', vi:'Hóa đơn & OCR', ru:'Чеки и OCR' },
+    gig: { en:'Uber / DiDi & GPS', fa:'اوبر، دیدی و GPS', ar:'أوبر والرحلات و GPS', hi:'उबर / राइडशेयर और GPS', id:'Driver & Log GPS', de:'Fahrtenbuch & GPS', fr:'VTC & GPS', es:'Uber / Viajes y GPS', it:'Corse & GPS', pt:'Uber / Corridas e GPS', tr:'Sürücü ve GPS', zh:'网约车与GPS记录', ja:'配車・GPS記録', ko:'운행 및 GPS 기록', vi:'Tài xế & Nhật ký GPS', ru:'Поездки и GPS' },
+    reconcile: { en:'Bank Reconcile', fa:'تطبیق بانکی ۱-کلیک', ar:'مطابقة البنك بنقرة', hi:'बैंक रीकंसाइल', id:'Rekonsiliasi Bank', de:'Bankabgleich', fr:'Rapprochement Bancaire', es:'Conciliación Bancaria', it:'Riconciliazione Bancaria', pt:'Conciliação Bancária', tr:'Banka Mutabakatı', zh:'银行一键对账', ja:'銀行照合', ko:'은행 거래 대조', vi:'Đối soát ngân hàng', ru:'Сверка с банком' },
+    toolkit: { en:'Global Tax Toolkit', fa:'ابزارک مالیاتی و WFH', ar:'أدوات الضرائب و WFH', hi:'ग्लोबल टैक्स टूलकिट', id:'Toolkit Pajak & WFH', de:'Steuer-Toolkit & WFH', fr:'Outils Fiscaux & WFH', es:'Kit Fiscal y Teletrabajo', it:'Toolkit Fiscale e WFH', pt:'Kit Fiscal e Home Office', tr:'Vergi Araçları ve WFH', zh:'全球税务工具箱', ja:'税務ツールキット', ko:'글로벌 세무 툴킷', vi:'Bộ công cụ Thuế & WFH', ru:'Налоговый инструментарий' },
     ledger: { en:'Business Ledger & CSV', fa:'دفتر کل و ورود CSV', ar:'دفتر الأعمال و CSV', hi:'बिज़नेस लेजर और CSV', id:'Buku Kas & CSV', de:'Buchhaltung & CSV', fr:'Grand livre & CSV', es:'Libro y CSV', it:'Registro e CSV', pt:'Livro Caixa e CSV', tr:'Defter ve CSV', zh:'商业总账与CSV', ja:'帳簿・CSV', ko:'비즈니스 장부 및 CSV', vi:'Sổ cái & CSV', ru:'Учёт и CSV' },
     tax: { en:'Tax & P&L Pack', fa:'گزارش مالیات و سود/زیان', ar:'تقرير الضرائب والأرباح', hi:'टैक्स और P&L पैक', id:'Laporan Pajak & Laba', de:'Steuer- & GuV-Paket', fr:'Pack Fiscal & Bilan', es:'Informe Fiscal y PyG', it:'Report Fiscale e Utili', pt:'Relatório Fiscal e DRE', tr:'Vergi ve Kâr/Zarar', zh:'税务与损益包', ja:'税金・損益レポート', ko:'세무 및 손익 리포트', vi:'Báo cáo Thuế & Lãi/Lỗ', ru:'Налоги и отчёт' },
     settings: { en:'Settings & AI Key', fa:'تنظیمات و کلید AI', ar:'الإعدادات ومفتاح AI', hi:'सेटिंग्स और AI कुंजी', id:'Pengaturan & Kunci AI', de:'Einstellungen & AI', fr:'Paramètres & Clé IA', es:'Ajustes y Clave IA', it:'Impostazioni e AI', pt:'Ajustes e Chave IA', tr:'Ayarlar ve AI Anahtarı', zh:'设置与AI密钥', ja:'設定・AIキー', ko:'설정 및 AI 키', vi:'Cài đặt & Khóa AI', ru:'Настройки и AI' }
@@ -142,24 +150,30 @@
     });
 
     const modeTitles = {
-      freelancer: ['💼 Freelancer & Business Hub', `Invoices, CRM, Receipts & ${c.taxAuthority} ${c.taxName}`],
-      tradie: ['🔧 Tradie & Contractor Hub', `Quotes, Jobs, Materials, GPS Logbook & ${c.taxAuthority}`],
-      uber: ['🚗 Uber / Rideshare & Gig Hub', `Quarterly ${c.taxName}, GPS (${c.mileageUnit}) & Fuel Credits`]
+      tradie: ['🔧 Tradie & Contractor Hub', `Quotes, 12-Theme Invoices, Presets, Materials & ${c.taxAuthority}`],
+      uber: ['🚗 Uber / DiDi / Rideshare Hub', `Quarterly ${c.taxName}, Real GPS (${c.mileageUnit}) & Fuel Credits`],
+      freelancer: ['💼 Freelancer & Gig Business Hub', `Voice Invoices, CRM, Live Timer & ${c.taxAuthority} ${c.taxName}`],
+      ndis: ['🩺 NDIS & Care Support Hub', `${c.code === 'AU' ? '2025–26 NDIS Price Guide, Cap Guard & PRODA CSV' : `Care Shifts, Travel (${c.mileageUnit}) & Shift Notes`}`],
+      ecommerce: ['🛒 E-Commerce & Retail Hub', `Sales, Receipts OCR, Bank Reconcile & ${c.taxAuthority} ${c.taxName}`],
+      creator: ['🎬 Creator & Home Services Hub', `Brand Quotes, Deposits, WFH Diary & ${c.taxAuthority} Tax`]
     };
     const [t, s] = modeTitles[activeMode] || modeTitles.freelancer;
     if ($('ab-page-title')) $('ab-page-title').textContent = t;
     if ($('ab-page-sub')) $('ab-page-sub').textContent = s;
 
-    document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === activeMode));
+    document.querySelectorAll('.mode-btn, .m-mode-chip').forEach((b) => b.classList.toggle('active', b.dataset.mode === activeMode));
   }
 
   function renderActiveTab() {
     const c = G().getActiveCountry();
     if (activeTab === 'dashboard') renderDashboard();
     else if (activeTab === 'invoices') renderInvoices();
+    else if (activeTab === 'ndis' && window.AuraBusinessExtras) window.AuraBusinessExtras.renderNdisTab($('tab-ndis'), window.AuraBusinessAPI);
     else if (activeTab === 'crm') renderCrm();
     else if (activeTab === 'receipts') renderReceipts();
     else if (activeTab === 'gig') renderGig();
+    else if (activeTab === 'reconcile' && window.AuraBusinessExtras) window.AuraBusinessExtras.renderReconcileTab($('tab-reconcile'), window.AuraBusinessAPI);
+    else if (activeTab === 'toolkit' && window.AuraBusinessExtras) window.AuraBusinessExtras.renderToolkitTab($('tab-toolkit'));
     else if (activeTab === 'ledger') renderLedger();
     else if (activeTab === 'tax') renderTax();
     else if (activeTab === 'settings') renderSettings();
@@ -201,13 +215,18 @@
 
       <div class="grid-2">
         <div class="card">
-          <h3>⚡ Quick Business Actions</h3>
-          <p class="sub">Jump straight into daily invoicing, job tracking, or expense logging.</p>
+          <h3>⚡ All Business Modules</h3>
+          <p class="sub">1-tap jump to every tool — Invoices, NDIS/Care, Uber/GPS, Receipts OCR, Bank Reconcile &amp; Tax Toolkit.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-            <button type="button" class="btn primary" id="qa-inv">🎙️ New Voice Invoice</button>
-            <button type="button" class="btn" id="qa-rcp">📸 Log Receipt</button>
-            <button type="button" class="btn" id="qa-gps">🚗 Start GPS / Gig Log</button>
-            <button type="button" class="btn" id="qa-tax">🧾 Export Tax &amp; P&amp;L</button>
+            <button type="button" class="btn primary" data-jump="invoices">🎙️ Invoices &amp; Quotes</button>
+            <button type="button" class="btn" data-jump="ndis">🩺 NDIS / Care Shifts</button>
+            <button type="button" class="btn" data-jump="gig">🚗 Uber / DiDi &amp; GPS</button>
+            <button type="button" class="btn" data-jump="receipts">📸 Receipts &amp; OCR</button>
+            <button type="button" class="btn" data-jump="reconcile">⚡ Bank Reconcile</button>
+            <button type="button" class="btn" data-jump="toolkit">🧰 WFH &amp; Tax Toolkit</button>
+            <button type="button" class="btn" data-jump="crm">👥 Clients &amp; Timer</button>
+            <button type="button" class="btn" data-jump="ledger">💸 Ledger &amp; CSV</button>
+            <button type="button" class="btn" data-jump="tax">🧾 Tax &amp; P&amp;L Pack</button>
           </div>
         </div>
         <div class="card">
@@ -218,43 +237,87 @@
         </div>
       </div>
     `;
-    $('qa-inv').onclick = () => switchTab('invoices');
-    $('qa-rcp').onclick = () => switchTab('receipts');
-    $('qa-gps').onclick = () => switchTab('gig');
-    $('qa-tax').onclick = () => switchTab('tax');
+    el.querySelectorAll('[data-jump]').forEach((b) => { b.onclick = () => switchTab(b.dataset.jump); });
   }
 
-  // --- VOICE-TO-INVOICE & A4 STUDIO ---
+  // --- VOICE-TO-INVOICE & 12-THEME A4 STUDIO ---
+  const INVOICE_THEMES = [
+    { id: 'obsidian-gold', label: 'Obsidian Gold', bg: '#0f172a', accent: '#eab308' },
+    { id: 'nordic-blue', label: 'Nordic Blue', bg: '#1e3a8a', accent: '#3b82f6' },
+    { id: 'forest-sage', label: 'Forest Sage', bg: '#064e3b', accent: '#10b981' },
+    { id: 'warm-terracotta', label: 'Terracotta', bg: '#9a3412', accent: '#f97316' },
+    { id: 'pure-teal', label: 'Pure Teal', bg: '#115e59', accent: '#14b8a6' },
+    { id: 'editorial-mono', label: 'Editorial Mono', bg: '#18181b', accent: '#71717a' },
+    { id: 'soft-amber', label: 'Soft Amber', bg: '#fef3c7', accent: '#d97706' },
+    { id: 'soft-sky', label: 'Soft Sky', bg: '#e0f2fe', accent: '#0284c7' },
+    { id: 'soft-sage', label: 'Soft Sage', bg: '#ecfdf5', accent: '#059669' },
+    { id: 'soft-rose', label: 'Soft Rose', bg: '#ffe4e6', accent: '#e11d48' },
+    { id: 'soft-lavender', label: 'Soft Lavender', bg: '#f3e8ff', accent: '#9333ea' },
+    { id: 'soft-sand', label: 'Soft Sand', bg: '#f5f5f4', accent: '#78716c' }
+  ];
+  const LEGACY_THEME_MAP = { ocean: 'nordic-blue', slate: 'editorial-mono', emerald: 'forest-sage', gold: 'obsidian-gold' };
+
+  const INDUSTRY_PRESETS = {
+    electrical: { label: '⚡ Electrical', items: [{ desc: 'Switchboard Safety Inspection & Testing', qty: 2, usd: 95 }, { desc: 'RCD Safety Switch & Cabling Materials', qty: 1, usd: 145 }] },
+    carpentry: { label: '🪚 Carpentry', items: [{ desc: 'Custom Timber Framing & Decking Labour', qty: 6, usd: 85 }, { desc: 'Treated Pine Timber & Fasteners', qty: 1, usd: 320 }] },
+    plumbing: { label: '🔧 Plumbing', items: [{ desc: 'Emergency Leak Repair & Pressure Test', qty: 2, usd: 105 }, { desc: 'Copper Fittings & Flexi Hoses', qty: 1, usd: 85 }] },
+    landscaping: { label: '🌿 Landscaping', items: [{ desc: 'Garden Clean-Up, Mulching & Pruning', qty: 4, usd: 75 }, { desc: 'Organic Mulch & Green Waste Disposal', qty: 1, usd: 110 }] },
+    cleaning: { label: '✨ Cleaning', items: [{ desc: 'End-of-Lease / Deep Commercial Clean', qty: 5, usd: 55 }, { desc: 'Carpet Steam Cleaning (3 Rooms)', qty: 1, usd: 120 }] },
+    creative: { label: '🎨 Creative Studio', items: [{ desc: 'Brand Identity & Web UI Design Sprint', qty: 1, usd: 850 }, { desc: 'Social Media Launch Asset Pack', qty: 1, usd: 280 }] }
+  };
+
   function calcDraftTotals(d, c) {
-    const sub = (d.items || []).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
+    const rawSub = (d.items || []).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
+    const discPct = Math.max(0, Math.min(100, Number(d.discountPct) || 0));
+    const discount = rawSub * (discPct / 100);
+    const afterDisc = Math.max(0, rawSub - discount);
     const rate = Number(c.taxRate) || 0;
-    const tax = d.includeTax ? sub * (rate / 100) : 0;
-    return { sub, tax, total: sub + tax, rate };
+    let sub = afterDisc, tax = 0, total = afterDisc;
+    if (d.includeTax && rate > 0) {
+      if (d.taxMode === 'inclusive') {
+        tax = afterDisc * (rate / (100 + rate));
+        sub = afterDisc - tax;
+        total = afterDisc;
+      } else {
+        tax = afterDisc * (rate / 100);
+        sub = afterDisc;
+        total = afterDisc + tax;
+      }
+    }
+    const deposit = Math.max(0, Number(d.depositPaid) || 0);
+    const balance = Math.max(0, total - deposit);
+    return { rawSub, discPct, discount, sub, tax, total, deposit, balance, rate };
   }
 
   let lastCsvMsg = '';
   function buildInvoicePreviewHtml(d, c, logo) {
+    const themeId = LEGACY_THEME_MAP[d.theme] || d.theme || 'nordic-blue';
     const tot = calcDraftTotals(d, c);
+    const isQuote = d.docType === 'quote';
+    const heading = isQuote ? 'QUOTE' : (d.includeTax ? 'TAX INVOICE' : 'INVOICE');
+    const dueDt = new Date(Date.now() + (Number(d.dueDays) || 7) * 86400000).toISOString().slice(0, 10);
     return `
-      <div class="inv-sheet theme-${esc(d.theme)}">
+      <div class="inv-sheet theme-${esc(themeId)}">
         <div class="inv-head">
           <div>
-            ${logo ? `<img src="${logo}" alt="Logo" style="max-height:44px;margin-bottom:6px;display:block;" />` : ''}
+            ${logo ? `<img src="${logo}" alt="Logo" style="max-height:46px;margin-bottom:6px;display:block;border-radius:6px;" />` : ''}
             <h2 style="margin:0;">${esc(data.biz.name)}</h2>
-            <div style="font-size:0.78rem;color:#475569;">${esc(c.bizIdLabel.split('(')[0])}: ${esc(data.biz.taxId || '—')}</div>
-            <div style="font-size:0.78rem;color:#475569;">${esc(data.biz.contact)}</div>
+            <div style="font-size:0.78rem;opacity:0.85;">${esc(c.bizIdLabel.split('(')[0])}: ${esc(data.biz.taxId || '—')}</div>
+            <div style="font-size:0.78rem;opacity:0.85;">${esc(data.biz.contact)}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:1.35rem;font-weight:900;">${d.includeTax ? 'TAX INVOICE' : 'INVOICE'}</div>
-            <div style="font-size:0.82rem;"><strong>${esc(d.num)}</strong></div>
-            <div style="font-size:0.76rem;color:#475569;">${esc(G().formatDisplayDate(today()))}</div>
+            <div style="font-size:1.35rem;font-weight:900;letter-spacing:0.03em;">${heading}</div>
+            <div style="font-size:0.84rem;"><strong>${esc(d.num)}</strong></div>
+            <div style="font-size:0.74rem;opacity:0.85;">Date: ${esc(G().formatDisplayDate(today()))}</div>
+            <div style="font-size:0.74rem;opacity:0.85;">${isQuote ? 'Valid Until' : 'Due'}: ${esc(G().formatDisplayDate(dueDt))}</div>
           </div>
         </div>
         <div style="margin-bottom:10px;">
-          <div style="font-size:0.72rem;text-transform:uppercase;color:#64748b;font-weight:700;">Bill To</div>
+          <div style="font-size:0.72rem;text-transform:uppercase;color:#64748b;font-weight:700;">${isQuote ? 'Prepared For' : 'Bill To'}</div>
           <strong>${esc(d.client)}</strong>
           <div style="font-size:0.78rem;color:#475569;">${esc(d.address)}</div>
         </div>
+        ${d.scope ? `<div class="inv-scope-box"><strong>Scope of Work:</strong> ${esc(d.scope)}</div>` : ''}
         <table class="inv-table">
           <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
           <tbody>
@@ -263,8 +326,10 @@
         </table>
         <div class="inv-totals">
           <div class="inv-tot-row"><span>Subtotal</span><span>${esc(fmt(tot.sub))}</span></div>
-          ${d.includeTax ? `<div class="inv-tot-row"><span>${esc(c.taxName)} (${tot.rate}%)</span><span>${esc(fmt(tot.tax))}</span></div>` : ''}
+          ${tot.discount > 0 ? `<div class="inv-tot-row"><span>Discount (${tot.discPct}%)</span><span>-${esc(fmt(tot.discount))}</span></div>` : ''}
+          ${d.includeTax ? `<div class="inv-tot-row"><span>${esc(c.taxName)} (${tot.rate}% ${d.taxMode === 'inclusive' ? 'Incl.' : 'Excl.'})</span><span>${esc(fmt(tot.tax))}</span></div>` : ''}
           <div class="inv-tot-row grand"><span>Total (${esc(c.currency)})</span><span>${esc(fmt(tot.total))}</span></div>
+          ${tot.deposit > 0 ? `<div class="inv-tot-row"><span>Deposit Paid</span><span>-${esc(fmt(tot.deposit))}</span></div><div class="inv-tot-row grand"><span>Balance Due</span><span>${esc(fmt(tot.balance))}</span></div>` : ''}
         </div>
         <div style="margin-top:16px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:0.78rem;color:#475569;">
           <strong>Payment:</strong> ${esc(data.biz.payment || c.paymentLabel)} · Ref: ${esc(d.num)}
@@ -275,40 +340,67 @@
   function renderInvoices() {
     const c = G().getActiveCountry();
     const d = data.draftInv;
+    if (LEGACY_THEME_MAP[d.theme]) d.theme = LEGACY_THEME_MAP[d.theme];
+    if (!d.docType) d.docType = 'invoice';
+    if (!d.taxMode) d.taxMode = 'exclusive';
     const logo = localStorage.getItem(LOGO_KEY) || '';
     const el = $('tab-invoices');
 
     el.innerHTML = `
       <div class="grid-2">
         <div class="card no-print">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 style="margin:0;">🎙️ Voice-to-Invoice Editor</h3>
-            <button type="button" class="btn sm primary" id="inv-mic-btn">🎙️ Speak Job</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+            <h3 style="margin:0;">🎙️ Voice-to-Invoice &amp; Quote Studio</h3>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn sm ${d.docType === 'invoice' ? 'primary' : ''}" id="inv-doc-inv">Invoice</button>
+              <button type="button" class="btn sm ${d.docType === 'quote' ? 'primary' : ''}" id="inv-doc-quo">Quote</button>
+              <button type="button" class="btn sm primary" id="inv-mic-btn">🎙️ Speak</button>
+            </div>
           </div>
           <input type="text" dir="auto" id="inv-voice-txt" class="input" placeholder="e.g. 3 hours electrical repair at 85 for Sarah" />
-          <button type="button" class="btn sm" id="inv-parse-btn" style="margin-top:6px;">Parse into Invoice</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" class="btn sm" id="inv-parse-btn">Parse Voice</button>
+            ${Object.entries(INDUSTRY_PRESETS).map(([k, p]) => `<button type="button" class="btn sm" data-preset="${k}">${p.label}</button>`).join('')}
+          </div>
 
-          <div class="form-grid" style="margin-top:12px;">
+          <h4 style="margin:12px 0 4px;font-size:0.78rem;color:var(--muted);">12 Designer Themes</h4>
+          <div class="theme-swatches">
+            ${INVOICE_THEMES.map((t) => `
+              <button type="button" class="swatch-btn ${d.theme === t.id ? 'active' : ''}" data-th="${t.id}">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,${t.bg} 55%,${t.accent} 55%);"></span>${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="form-grid" style="margin-top:10px;">
             <div class="field"><label>Your Business</label><input dir="auto" id="inv-biz-name" class="input" value="${esc(data.biz.name)}" /></div>
             <div class="field"><label>${esc(c.bizIdLabel)}</label><input dir="auto" id="inv-biz-id" class="input" value="${esc(data.biz.taxId)}" placeholder="${esc(c.bizIdPlaceholder)}" /></div>
             <div class="field"><label>Payment (${esc(c.paymentLabel)})</label><input dir="auto" id="inv-biz-pay" class="input" value="${esc(data.biz.payment)}" placeholder="${esc(c.paymentPlaceholder)}" /></div>
-            <div class="field"><label>Invoice #</label><input dir="auto" id="inv-num" class="input" value="${esc(d.num)}" /></div>
+            <div class="field"><label>${d.docType === 'quote' ? 'Quote #' : 'Invoice #'}</label><input dir="auto" id="inv-num" class="input" value="${esc(d.num)}" /></div>
             <div class="field"><label>Client Name</label><input dir="auto" id="inv-client" class="input" value="${esc(d.client)}" /></div>
-            <div class="field"><label>Theme</label>
-              <select id="inv-theme" class="select">
-                <option value="ocean" ${d.theme === 'ocean' ? 'selected' : ''}>Ocean Blue</option>
-                <option value="slate" ${d.theme === 'slate' ? 'selected' : ''}>Executive Slate</option>
-                <option value="emerald" ${d.theme === 'emerald' ? 'selected' : ''}>Emerald Green</option>
-                <option value="gold" ${d.theme === 'gold' ? 'selected' : ''}>Obsidian Gold</option>
-              </select>
-            </div>
+            <div class="field"><label>Due / Valid (Days)</label><input type="number" id="inv-due" class="input" value="${d.dueDays || 7}" min="1" /></div>
+            <div class="field"><label>Discount (%)</label><input type="number" id="inv-disc" class="input" value="${d.discountPct || 0}" min="0" max="100" step="1" /></div>
+            <div class="field"><label>Deposit Paid (${esc(c.currency)})</label><input type="number" id="inv-dep" class="input" value="${d.depositPaid || 0}" min="0" step="${c.zeroDecimals ? '1' : '0.01'}" /></div>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;margin:6px 0;cursor:pointer;">
-            <input type="checkbox" id="inv-tax-chk" ${d.includeTax ? 'checked' : ''} /> Add ${esc(c.taxName)} (${c.taxRate}%)
-          </label>
-          <div class="field" style="margin-bottom:8px;">
-            <label>Business Logo (Local)</label>
-            <input type="file" id="inv-logo-file" accept="image/*" class="input" />
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:6px 0;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;">
+              <input type="checkbox" id="inv-tax-chk" ${d.includeTax ? 'checked' : ''} /> ${esc(c.taxName)} (${c.taxRate}%)
+            </label>
+            <select id="inv-tax-mode" class="select" style="width:auto;padding:5px 8px;font-size:0.78rem;">
+              <option value="exclusive" ${d.taxMode === 'exclusive' ? 'selected' : ''}>Tax Exclusive (+${c.taxRate}%)</option>
+              <option value="inclusive" ${d.taxMode === 'inclusive' ? 'selected' : ''}>Tax Inclusive</option>
+            </select>
+          </div>
+
+          <div class="field" style="margin:6px 0;">
+            <label>Scope of Work / Terms</label>
+            <textarea dir="auto" id="inv-scope" class="input" rows="2" placeholder="Job scope, materials included, warranty...">${esc(d.scope || '')}</textarea>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap;">
+            <label class="btn sm" style="cursor:pointer;">🖼️ Upload Logo <input type="file" id="inv-logo-file" accept="image/*" style="display:none;" /></label>
+            ${logo ? '<button type="button" class="btn danger sm" id="inv-logo-clear">✕ Clear Logo</button>' : ''}
           </div>
 
           <h4 style="margin:10px 0 6px;font-size:0.82rem;">Line Items</h4>
@@ -328,6 +420,8 @@
             <button type="button" class="btn primary" id="inv-save-post">✓ Save &amp; Post to Ledger</button>
             <button type="button" class="btn" id="inv-print">🖨️ Print / PDF</button>
             <button type="button" class="btn" id="inv-wa">📲 WhatsApp</button>
+            <button type="button" class="btn" id="inv-email">✉️ Email</button>
+            <button type="button" class="btn" id="inv-copy">📋 Copy Msg</button>
           </div>
         </div>
 
@@ -335,7 +429,7 @@
           <div id="ab-inv-preview-host">${buildInvoicePreviewHtml(d, c, logo)}</div>
 
           <div class="card no-print" style="margin-top:14px;">
-            <h3>Saved Invoices (${data.invoices.length})</h3>
+            <h3>Saved Invoices &amp; Quotes (${data.invoices.length})</h3>
             ${data.invoices.map((inv) => {
               const t = calcDraftTotals(inv, c).total;
               return `<div class="row-item">
@@ -361,15 +455,41 @@
     bind('inv-biz-pay', (e) => { data.biz.payment = e.target.value; });
     bind('inv-num', (e) => { d.num = e.target.value; });
     bind('inv-client', (e) => { d.client = e.target.value; });
-    $('inv-theme').onchange = (e) => { d.theme = e.target.value; saveData(data); refreshPreviewOnly(); };
+    bind('inv-due', (e) => { d.dueDays = parseInt(e.target.value, 10) || 7; });
+    bind('inv-disc', (e) => { d.discountPct = parseFloat(e.target.value) || 0; });
+    bind('inv-dep', (e) => { d.depositPaid = parseFloat(e.target.value) || 0; });
+    bind('inv-scope', (e) => { d.scope = e.target.value; });
+
+    $('inv-doc-inv').onclick = () => { d.docType = 'invoice'; if (d.num.startsWith('QUO-')) d.num = d.num.replace('QUO-', 'INV-'); saveData(data); renderInvoices(); };
+    $('inv-doc-quo').onclick = () => { d.docType = 'quote'; if (d.num.startsWith('INV-')) d.num = d.num.replace('INV-', 'QUO-'); saveData(data); renderInvoices(); };
+    el.querySelectorAll('[data-th]').forEach((b) => {
+      b.onclick = () => {
+        d.theme = b.dataset.th;
+        saveData(data);
+        el.querySelectorAll('[data-th]').forEach((x) => x.classList.toggle('active', x.dataset.th === d.theme));
+        refreshPreviewOnly();
+      };
+    });
+    el.querySelectorAll('[data-preset]').forEach((b) => {
+      b.onclick = () => {
+        const p = INDUSTRY_PRESETS[b.dataset.preset];
+        if (!p) return;
+        d.items = p.items.map((it) => ({ desc: it.desc, qty: it.qty, rate: G().scaleFromUsd(it.usd, c) }));
+        data.customized = true;
+        saveData(data);
+        renderInvoices();
+      };
+    });
     $('inv-tax-chk').onchange = (e) => { d.includeTax = e.target.checked; saveData(data); refreshPreviewOnly(); };
+    $('inv-tax-mode').onchange = (e) => { d.taxMode = e.target.value; saveData(data); refreshPreviewOnly(); };
     $('inv-logo-file').onchange = (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
       const r = new FileReader();
-      r.onload = () => { try { localStorage.setItem(LOGO_KEY, r.result); } catch (_) {} refreshPreviewOnly(); };
+      r.onload = () => { try { localStorage.setItem(LOGO_KEY, r.result); } catch (_) {} renderInvoices(); };
       r.readAsDataURL(f);
     };
+    $('inv-logo-clear')?.addEventListener('click', () => { localStorage.removeItem(LOGO_KEY); renderInvoices(); });
     el.querySelectorAll('[data-it]').forEach((inp) => {
       inp.oninput = () => {
         const i = Number(inp.dataset.it), f = inp.dataset.f;
@@ -384,19 +504,30 @@
     });
     $('inv-add-item').onclick = () => { d.items.push({ desc: 'New Item', qty: 1, rate: data.biz.rate || G().scaleFromUsd(50, c) }); saveData(data); renderInvoices(); };
     $('inv-print').onclick = () => window.print();
-    $('inv-wa').onclick = () => {
-      const liveTot = calcDraftTotals(d, c).total;
-      const msg = encodeURIComponent(`Hi ${d.client}, here is invoice ${d.num} from ${data.biz.name} for ${fmt(liveTot)} (${c.currency}). Payment: ${data.biz.payment || c.paymentLabel} (Ref: ${d.num}).`);
-      window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener');
+    const buildShareMsg = () => {
+      const live = calcDraftTotals(d, c);
+      const dueAmt = live.deposit > 0 ? live.balance : live.total;
+      return `Hi ${d.client}, here is ${d.docType === 'quote' ? 'quote' : 'invoice'} ${d.num} from ${data.biz.name} for ${fmt(dueAmt)} (${c.currency}). Payment: ${data.biz.payment || c.paymentLabel} (Ref: ${d.num}).`;
+    };
+    $('inv-wa').onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent(buildShareMsg())}`, '_blank', 'noopener');
+    $('inv-email').onclick = () => {
+      window.location.href = `mailto:?subject=${encodeURIComponent(`${d.docType === 'quote' ? 'Quote' : 'Invoice'} ${d.num} — ${data.biz.name}`)}&body=${encodeURIComponent(buildShareMsg())}`;
+    };
+    $('inv-copy').onclick = () => {
+      navigator.clipboard?.writeText(buildShareMsg());
+      $('inv-copy').textContent = 'Copied ✓';
+      setTimeout(() => { if ($('inv-copy')) $('inv-copy').textContent = '📋 Copy Msg'; }, 1500);
     };
     $('inv-save-post').onclick = () => {
       const liveTot = calcDraftTotals(d, c).total;
       const baseId = d.num.trim() || ('INV-' + Date.now());
       const uniqueId = data.invoices.some((x) => x.id === baseId) ? `${baseId}-${String(Date.now()).slice(-3)}` : baseId;
-      const saved = { id: uniqueId, client: d.client, address: d.address, date: today(), dueDays: 7, status: 'unpaid', includeTax: d.includeTax, items: JSON.parse(JSON.stringify(d.items)) };
+      const saved = { id: uniqueId, docType: d.docType, client: d.client, address: d.address, date: today(), dueDays: d.dueDays || 7, status: 'unpaid', includeTax: d.includeTax, taxMode: d.taxMode, discountPct: d.discountPct || 0, depositPaid: d.depositPaid || 0, items: JSON.parse(JSON.stringify(d.items)) };
       data.invoices.unshift(saved);
-      data.ledger.unshift({ id: 'l-' + Date.now(), date: today(), desc: `${uniqueId} — ${d.client}`, category: 'Client Revenue', amount: liveTot });
-      d.num = 'INV-' + (1000 + data.invoices.length + 1);
+      if (d.docType !== 'quote') {
+        data.ledger.unshift({ id: 'l-' + Date.now(), date: today(), desc: `${uniqueId} — ${d.client}`, category: 'Client Revenue', amount: liveTot });
+      }
+      d.num = (d.docType === 'quote' ? 'QUO-' : 'INV-') + (1000 + data.invoices.length + 1);
       data.customized = true;
       saveData(data);
       renderInvoices();
@@ -516,7 +647,28 @@
     };
   }
 
-  // --- RECEIPTS & EXPENSES ---
+  // --- RECEIPTS & EXPENSES (WITH PHOTO COMPRESSION + OPTIONAL BYOK GEMINI OCR) ---
+  let pendingReceiptImg = '';
+  function compressReceiptImage(file, maxW = 480) {
+    return new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / (img.width || maxW));
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * scale);
+          cv.height = Math.round(img.height * scale);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          resolve(cv.toDataURL('image/jpeg', 0.72));
+        };
+        img.onerror = () => resolve('');
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
   function renderReceipts() {
     const c = G().getActiveCountry();
     const rate = Number(c.taxRate) || 0;
@@ -527,10 +679,14 @@
 
     el.innerHTML = `
       <div class="card">
-        <h3>📸 Receipt Vault &amp; Expense Logger</h3>
+        <h3>📸 Receipt Vault &amp; AI Photo OCR</h3>
         <div class="sub">${data.receipts.length} receipts · Total ${esc(fmt(total))} · ${esc(c.taxName)} Credits: <strong class="green">${esc(fmt(credits))}</strong></div>
-        <div class="form-grid" style="margin-top:12px;">
-          <input id="r-merch" class="input" placeholder="Merchant / Store" />
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
+          <label class="btn primary" style="cursor:pointer;">📷 Snap / Upload Receipt <input type="file" id="r-photo" accept="image/*" capture="environment" style="display:none;" /></label>
+          <span id="r-ocr-msg" class="sub">${pendingReceiptImg ? '✓ Photo attached' : 'Attach photo for thumbnail & optional Gemini OCR'}</span>
+        </div>
+        <div class="form-grid" style="margin-top:8px;">
+          <input dir="auto" id="r-merch" class="input" placeholder="Merchant / Store" />
           <input id="r-amt" class="input" type="number" step="${c.zeroDecimals ? '1' : '0.01'}" placeholder="Amount (${esc(c.currency)})" />
           <select id="r-cat" class="select"><option>Tools &amp; Materials</option><option>Vehicle &amp; Fuel</option><option>Office Supplies</option><option>Software</option><option>Utilities</option></select>
           <input id="r-date" class="input" type="date" value="${today()}" />
@@ -540,7 +696,10 @@
         <div style="margin-top:12px;">
           ${data.receipts.map((r) => `
             <div class="row-item">
-              <div><strong>${esc(r.merchant)}</strong><div class="sub">${esc(G().formatDisplayDate(r.date))} · ${esc(r.category)}</div></div>
+              <div style="display:flex;gap:10px;align-items:center;">
+                ${r.img ? `<img src="${r.img}" alt="Receipt" class="receipt-thumb" />` : ''}
+                <div><strong>${esc(r.merchant)}</strong><div class="sub">${esc(G().formatDisplayDate(r.date))} · ${esc(r.category)}</div></div>
+              </div>
               <div style="display:flex;gap:8px;align-items:center;">
                 <strong class="amt red">${esc(fmt(r.amount))}</strong>
                 <button type="button" class="btn danger sm" data-del-r="${esc(r.id)}">✕</button>
@@ -550,6 +709,41 @@
         </div>
       </div>
     `;
+    $('r-photo').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      $('r-ocr-msg').textContent = '⏳ Compressing photo...';
+      pendingReceiptImg = await compressReceiptImage(f, 480);
+      const key = (localStorage.getItem(GEMINI_KEY) || '').trim();
+      if (!key) {
+        $('r-ocr-msg').textContent = '✓ Photo attached! (Add free Gemini Key in Settings for auto-OCR)';
+        return;
+      }
+      $('r-ocr-msg').textContent = '✨ Scanning receipt with Gemini Vision...';
+      try {
+        const b64 = pendingReceiptImg.split(',')[1];
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [
+              { text: 'Extract receipt JSON ONLY with keys: merchant (string), amount (number), date (YYYY-MM-DD), category (one of: Tools & Materials, Vehicle & Fuel, Office Supplies, Software, Utilities). No markdown.' },
+              { inline_data: { mime_type: 'image/jpeg', data: b64 } }
+            ] }]
+          })
+        });
+        const j = await res.json();
+        const raw = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        if (parsed.merchant) $('r-merch').value = parsed.merchant;
+        if (parsed.amount) $('r-amt').value = parsed.amount;
+        if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) $('r-date').value = parsed.date;
+        if (parsed.category) $('r-cat').value = parsed.category;
+        $('r-ocr-msg').textContent = '✓ Gemini OCR filled merchant & amount!';
+      } catch (_) {
+        $('r-ocr-msg').textContent = '✓ Photo attached (enter amount manually).';
+      }
+    };
     $('r-save').onclick = () => {
       const merchant = $('r-merch').value.trim();
       const amount = parseFloat($('r-amt').value) || 0;
@@ -557,8 +751,9 @@
       const dt = $('r-date').value || today();
       const cat = $('r-cat').value;
       const lid = 'l-' + Date.now();
-      data.receipts.unshift({ id: 'r-' + Date.now(), ledgerId: lid, merchant, amount, date: dt, category: cat, hasTax: $('r-tax').checked });
+      data.receipts.unshift({ id: 'r-' + Date.now(), ledgerId: lid, merchant, amount, date: dt, category: cat, hasTax: $('r-tax').checked, img: pendingReceiptImg });
       data.ledger.unshift({ id: lid, date: dt, desc: merchant, category: cat, amount: -amount });
+      pendingReceiptImg = '';
       data.customized = true;
       saveData(data); renderReceipts();
     };
@@ -843,14 +1038,17 @@
   function init() {
     if (localStorage.getItem(THEME_KEY) === 'light') document.body.classList.add('light');
     document.querySelectorAll('.nav-item, .m-nav-btn').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
-    document.querySelectorAll('.mode-btn').forEach((b) => {
-      b.onclick = () => {
-        activeMode = b.dataset.mode;
-        localStorage.setItem(MODE_KEY, activeMode);
-        if (activeMode === 'uber') switchTab('gig');
-        else if (activeMode === 'tradie') switchTab('invoices');
-        else renderActiveTab();
-      };
+    const selectMode = (m) => {
+      activeMode = m;
+      localStorage.setItem(MODE_KEY, activeMode);
+      if (activeMode === 'uber') switchTab('gig');
+      else if (activeMode === 'ndis') switchTab('ndis');
+      else if (activeMode === 'tradie' || activeMode === 'creator') switchTab('invoices');
+      else if (activeMode === 'ecommerce') switchTab('tax');
+      else switchTab('dashboard');
+    };
+    document.querySelectorAll('.mode-btn, .m-mode-chip').forEach((b) => {
+      b.onclick = () => selectMode(b.dataset.mode);
     });
     $('ab-country-btn').onclick = openCountryModal;
     $('ab-cm-close').onclick = () => $('ab-country-modal').classList.remove('open');
@@ -858,13 +1056,7 @@
     $('ab-pricing-btn').onclick = () => $('ab-pricing-modal').classList.add('open');
     $('ab-top-pricing-btn')?.addEventListener('click', () => $('ab-pricing-modal').classList.add('open'));
     $('ab-top-settings-btn')?.addEventListener('click', () => switchTab('settings'));
-    $('ab-mobile-mode')?.addEventListener('change', (e) => {
-      activeMode = e.target.value;
-      localStorage.setItem(MODE_KEY, activeMode);
-      if (activeMode === 'uber') switchTab('gig');
-      else if (activeMode === 'tradie') switchTab('invoices');
-      else renderActiveTab();
-    });
+    $('ab-mobile-mode')?.addEventListener('change', (e) => selectMode(e.target.value));
     $('ab-pm-close').onclick = () => $('ab-pricing-modal').classList.remove('open');
     $('ab-pay-monthly').onclick = () => { if (STRIPE_LINKS.monthly) window.location.href = STRIPE_LINKS.monthly; };
     $('ab-pay-yearly').onclick = () => {
@@ -904,10 +1096,28 @@
       },
       addExpense(merchant, amount, category) {
         const dt = today();
-        data.receipts.unshift({ id: 'r-' + Date.now(), merchant, amount, date: dt, category: category || 'Tools & Materials', hasTax: true });
-        data.ledger.unshift({ id: 'l-' + Date.now(), date: dt, desc: merchant, category: category || 'Tools & Materials', amount: -Math.abs(amount) });
+        const lid = 'l-' + Date.now();
+        data.receipts.unshift({ id: 'r-' + Date.now(), ledgerId: lid, merchant, amount: Math.abs(amount), date: dt, category: category || 'Tools & Materials', hasTax: true, img: '' });
+        data.ledger.unshift({ id: lid, date: dt, desc: merchant, category: category || 'Tools & Materials', amount: -Math.abs(amount) });
+        data.customized = true;
         saveData(data);
         renderActiveTab();
+      },
+      addRevenue(desc, amount, category, date) {
+        const dt = date || today();
+        data.ledger.unshift({ id: 'l-' + Date.now(), date: dt, desc, category: category || 'Client Revenue', amount: Math.abs(amount) });
+        data.customized = true;
+        saveData(data);
+        renderActiveTab();
+      },
+      sendItemsToInvoice(client, items, includeTax) {
+        data.draftInv.client = client || data.draftInv.client;
+        data.draftInv.items = Array.isArray(items) && items.length ? items : data.draftInv.items;
+        if (typeof includeTax === 'boolean') data.draftInv.includeTax = includeTax;
+        data.draftInv.docType = 'invoice';
+        data.customized = true;
+        saveData(data);
+        switchTab('invoices');
       }
     };
 
