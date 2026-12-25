@@ -5,3 +5,7 @@ dist/
 *.apk
 *.p12
 *.jks
+
+.wrangler/
+www/.wrangler/
+
