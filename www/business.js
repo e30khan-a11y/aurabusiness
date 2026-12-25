@@ -6,16 +6,35 @@
 (function () {
   'use strict';
 
+  // Bridge Google OAuth callback from system browser back into standalone AuraBusiness Android app
+  if (
+    window.location.search.includes('app_auth=1') &&
+    (window.location.hash.includes('access_token=') || window.location.search.includes('code='))
+  ) {
+    window.location.replace('app.aurabusiness.global://auth-callback' + window.location.search + window.location.hash);
+    return;
+  }
+
+  const SUPABASE_URL = 'https://zhpypstnadeqqhffkehl.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_u92G31bcbp32yJPkVpE2-Q_FAWo3aNX';
+  const abSupabase = (window.supabase && typeof window.supabase.createClient === 'function')
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
   const STORE_KEY = 'aurabusiness_data_v1';
   const MODE_KEY = 'aurabusiness_mode_v1';
   const THEME_KEY = 'aurabusiness_theme_v1';
+  const SCALE_KEY = 'aurabusiness_scale_v1';
+  const ACCENT_KEY = 'aurabusiness_accent_v1';
+  const VIP_KEY = 'aurabusiness_vip_v1';
+  const USER_EMAIL_KEY = 'aurabusiness_user_email_v1';
   const GEMINI_KEY = 'aurabusiness_gemini_key_v1';
   const LOGO_KEY = 'aurabusiness_logo_v1';
 
-  // Configure your Stripe Payment Links here
+  // Configure your Stripe Payment Links here (1 Month Free Trial · $5/mo or $40/yr)
   const STRIPE_LINKS = {
     monthly: 'https://buy.stripe.com/7sY7sN2RCcHbdAW46ges004', // $5/mo
-    yearly: '' // TODO: paste your $50/yr Stripe Payment Link here
+    yearly: '' // TODO: paste your $40/yr Stripe Payment Link here
   };
 
   const $ = (id) => document.getElementById(id);
@@ -983,7 +1002,6 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn primary" id="ab-gem-save">Save Key</button>
           <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="btn">🔑 Get Free Gemini Key →</a>
-          <button type="button" class="btn" id="ab-update-btn">🔄 Check for Update</button>
           <button type="button" class="btn danger" id="ab-reset-btn">Reset Demo Data</button>
         </div>
         <div id="ab-set-msg" class="sub" style="margin-top:8px;"></div>
@@ -992,16 +1010,6 @@
     $('ab-gem-save').onclick = () => {
       localStorage.setItem(GEMINI_KEY, $('ab-gem-key').value.trim());
       $('ab-set-msg').textContent = '✓ Saved locally!';
-    };
-    $('ab-update-btn').onclick = async () => {
-      if (window.AuraBusinessNative && typeof window.AuraBusinessNative.checkForUpdate === 'function') {
-        $('ab-set-msg').textContent = '🔄 Checking GitHub Releases & syncing latest update...';
-        window.AuraBusinessNative.checkForUpdate();
-      } else {
-        $('ab-set-msg').textContent = '🔄 Refreshing latest web version...';
-        try { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } catch (_) {}
-        setTimeout(() => location.reload(), 300);
-      }
     };
     $('ab-reset-btn').onclick = () => {
       if (!confirm('Reset all AuraBusiness data to fresh sample data for your active country?')) return;
@@ -1036,7 +1044,34 @@
   }
 
   function init() {
-    if (localStorage.getItem(THEME_KEY) === 'light') document.body.classList.add('light');
+    const applyDisplayPrefs = () => {
+      const isLight = localStorage.getItem(THEME_KEY) === 'light';
+      document.body.classList.toggle('light', isLight);
+      const sc = Number(localStorage.getItem(SCALE_KEY) || 3);
+      [1, 2, 3, 4, 5].forEach((n) => document.documentElement.classList.toggle(`ab-scale-${n}`, n === sc));
+      const scaleNames = { 1: 'XS', 2: 'S', 3: 'M (Normal)', 4: 'L', 5: 'XL' };
+      if ($('ab-scale-lbl')) $('ab-scale-lbl').textContent = scaleNames[sc] || 'M (Normal)';
+      document.querySelectorAll('#ab-scale-row [data-scale]').forEach((b) => b.classList.toggle('primary', Number(b.dataset.scale) === sc));
+      const acc = localStorage.getItem(ACCENT_KEY);
+      if (acc) document.documentElement.style.setProperty('--accent', acc);
+    };
+    const syncSubAndUserUI = () => {
+      const isVip = localStorage.getItem(VIP_KEY) === 'ehsunny';
+      const email = (localStorage.getItem(USER_EMAIL_KEY) || '').trim();
+      if ($('ab-user-btn')) $('ab-user-btn').textContent = email ? `👤 ${email.split('@')[0].slice(0, 8)}` : '👤';
+      if ($('ab-acc-status')) $('ab-acc-status').textContent = email ? `Signed in as ${email}` : 'Sign in with Google or email to sync your business profile and subscription.';
+      if ($('ab-acc-email')) $('ab-acc-email').value = email;
+      if ($('ab-acc-signout')) $('ab-acc-signout').style.display = email ? 'inline-flex' : 'none';
+      if ($('ab-sub-status-banner')) {
+        $('ab-sub-status-banner').innerHTML = isVip
+          ? '<span>👑 <strong>VIP Unlimited Active</strong> — All Pro features unlocked!</span><span class="badge ok">Active</span>'
+          : '<span>🔒 <strong>Free Preview</strong> — Start 1-Month Free Trial or redeem code.</span><span class="badge warn">Locked</span>';
+      }
+      if ($('ab-pricing-btn')) $('ab-pricing-btn').textContent = isVip ? '👑 VIP Active (Unlocked)' : '👑 1st Mo Free · $5/mo or $40/yr';
+    };
+    applyDisplayPrefs();
+    syncSubAndUserUI();
+
     document.querySelectorAll('.nav-item, .m-nav-btn').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
     const selectMode = (m) => {
       activeMode = m;
@@ -1053,21 +1088,104 @@
     $('ab-country-btn').onclick = openCountryModal;
     $('ab-cm-close').onclick = () => $('ab-country-modal').classList.remove('open');
     $('ab-cm-search').oninput = (e) => renderCountryGrid(e.target.value);
-    $('ab-pricing-btn').onclick = () => $('ab-pricing-modal').classList.add('open');
-    $('ab-top-pricing-btn')?.addEventListener('click', () => $('ab-pricing-modal').classList.add('open'));
+    $('ab-pricing-btn').onclick = () => { syncSubAndUserUI(); $('ab-pricing-modal').classList.add('open'); };
+    $('ab-top-pricing-btn')?.addEventListener('click', () => { syncSubAndUserUI(); $('ab-pricing-modal').classList.add('open'); });
     $('ab-top-settings-btn')?.addEventListener('click', () => switchTab('settings'));
+    $('ab-display-btn')?.addEventListener('click', () => { applyDisplayPrefs(); $('ab-display-modal').classList.add('open'); });
+    $('ab-dm-close')?.addEventListener('click', () => $('ab-display-modal').classList.remove('open'));
+    $('ab-mode-dark')?.addEventListener('click', () => { localStorage.setItem(THEME_KEY, 'dark'); applyDisplayPrefs(); });
+    $('ab-mode-light')?.addEventListener('click', () => { localStorage.setItem(THEME_KEY, 'light'); applyDisplayPrefs(); });
+    document.querySelectorAll('#ab-accent-row [data-accent]').forEach((b) => {
+      b.onclick = () => { localStorage.setItem(ACCENT_KEY, b.dataset.accent); applyDisplayPrefs(); };
+    });
+    document.querySelectorAll('#ab-scale-row [data-scale]').forEach((b) => {
+      b.onclick = () => { localStorage.setItem(SCALE_KEY, b.dataset.scale); applyDisplayPrefs(); };
+    });
+    $('ab-user-btn')?.addEventListener('click', () => { syncSubAndUserUI(); $('ab-account-modal').classList.add('open'); });
+    $('ab-acc-close')?.addEventListener('click', () => $('ab-account-modal').classList.remove('open'));
+    const applyGoogleSession = (session) => {
+      if (session && session.user && session.user.email) {
+        localStorage.setItem(USER_EMAIL_KEY, session.user.email);
+        syncSubAndUserUI();
+        $('ab-account-modal')?.classList.remove('open');
+      }
+    };
+    if (abSupabase) {
+      abSupabase.auth.getSession().then(({ data }) => { if (data && data.session) applyGoogleSession(data.session); }).catch(() => {});
+      abSupabase.auth.onAuthStateChange((_ev, session) => { if (session) applyGoogleSession(session); });
+      const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+      if (isNativeApp && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.addListener('appUrlOpen', async (event) => {
+          const url = (event && event.url) || '';
+          if (!url.startsWith('app.aurabusiness.global://')) return;
+          try {
+            const hashPart = url.split('#')[1] || '';
+            const hashParams = new URLSearchParams(hashPart);
+            const access_token = hashParams.get('access_token');
+            const refresh_token = hashParams.get('refresh_token');
+            if (access_token && refresh_token) {
+              const { data } = await abSupabase.auth.setSession({ access_token, refresh_token });
+              if (data && data.session) applyGoogleSession(data.session);
+              return;
+            }
+            const queryPart = (url.split('?')[1] || '').split('#')[0];
+            const code = new URLSearchParams(queryPart).get('code');
+            if (code && typeof abSupabase.auth.exchangeCodeForSession === 'function') {
+              const { data } = await abSupabase.auth.exchangeCodeForSession(code);
+              if (data && data.session) applyGoogleSession(data.session);
+            }
+          } catch (_) {}
+        });
+      }
+    }
+    $('ab-google-signin')?.addEventListener('click', async () => {
+      if (!abSupabase) { alert('Google Auth SDK is loading — please try again.'); return; }
+      const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+      if (isNativeApp) {
+        const redirectTo = 'https://aurabusiness-app.pages.dev/?app_auth=1';
+        const { data, error } = await abSupabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo, skipBrowserRedirect: true }
+        });
+        if (error) { alert(error.message); return; }
+        if (data && data.url) window.open(data.url, '_system');
+        return;
+      }
+      const { error } = await abSupabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error) alert(error.message);
+    });
+    $('ab-acc-signout')?.addEventListener('click', async () => {
+      if (abSupabase) await abSupabase.auth.signOut().catch(() => {});
+      localStorage.removeItem(USER_EMAIL_KEY);
+      syncSubAndUserUI();
+    });
+    $('ab-promo-apply')?.addEventListener('click', () => {
+      const code = ($('ab-promo-input')?.value || '').trim().toLowerCase();
+      if (code === 'ehsunny') {
+        localStorage.setItem(VIP_KEY, 'ehsunny');
+        if ($('ab-promo-msg')) $('ab-promo-msg').textContent = '👑 VIP Unlimited unlocked!';
+        if ($('ab-promo-input')) $('ab-promo-input').value = '';
+        syncSubAndUserUI();
+      } else if (code === 'nosub') {
+        localStorage.removeItem(VIP_KEY);
+        if ($('ab-promo-msg')) $('ab-promo-msg').textContent = '🔒 Subscription closed (Preview Mode).';
+        if ($('ab-promo-input')) $('ab-promo-input').value = '';
+        syncSubAndUserUI();
+      } else {
+        if ($('ab-promo-msg')) $('ab-promo-msg').textContent = 'Invalid access code.';
+      }
+    });
     $('ab-mobile-mode')?.addEventListener('change', (e) => selectMode(e.target.value));
     $('ab-pm-close').onclick = () => $('ab-pricing-modal').classList.remove('open');
     $('ab-pay-monthly').onclick = () => { if (STRIPE_LINKS.monthly) window.location.href = STRIPE_LINKS.monthly; };
     $('ab-pay-yearly').onclick = () => {
       if (STRIPE_LINKS.yearly) window.location.href = STRIPE_LINKS.yearly;
-      else alert('Paste your $50/yr Stripe Payment Link into business.js (STRIPE_LINKS.yearly)!');
+      else alert('Paste your $40/yr Stripe Payment Link into business.js (STRIPE_LINKS.yearly)!');
     };
     $('ab-lang-select').onchange = (e) => { localStorage.setItem('aurastock_lang', e.target.value); renderActiveTab(); };
-    $('ab-theme-btn').onclick = () => {
-      document.body.classList.toggle('light');
-      localStorage.setItem(THEME_KEY, document.body.classList.contains('light') ? 'light' : 'dark');
-    };
     window.addEventListener('aura:country-changed', () => {
       const nc = G().getActiveCountry();
       if (!data.customized && data.seedCountry && data.seedCountry !== nc.code) {
