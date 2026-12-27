@@ -31,10 +31,10 @@
   const GEMINI_KEY = 'aurabusiness_gemini_key_v1';
   const LOGO_KEY = 'aurabusiness_logo_v1';
 
-  // Configure your Stripe Payment Links here (1 Month Free Trial · $5/mo or $40/yr)
+  // LIVE Stripe Payment Links — Annual ($10 USD/yr) & Lifetime ($20 USD)
   const STRIPE_LINKS = {
-    monthly: 'https://buy.stripe.com/7sY7sN2RCcHbdAW46ges004', // $5/mo
-    yearly: '' // TODO: paste your $40/yr Stripe Payment Link here
+    yearly: 'https://buy.stripe.com/28E6oJeAk4aF0OaauEes00k',   // $10 USD / year
+    lifetime: 'https://buy.stripe.com/fZu14pbo836B40m1Y8es00l'  // $20 USD Lifetime
   };
 
   const $ = (id) => document.getElementById(id);
@@ -997,16 +997,30 @@
         <p class="sub">Version: <strong>${esc(appVer)}</strong> · Stored locally on your device only. Get a free Gemini API key from Google AI Studio with zero credit card required.</p>
         <div class="field" style="margin:12px 0;">
           <label>Gemini API Key (Optional — BYOK)</label>
-          <input type="password" id="ab-gem-key" class="input" value="${esc(curKey)}" placeholder="AIza..." />
+          <input type="password" id="ab-gem-key" class="input" value="${esc(curKey)}" placeholder="AQ... or AIza..." />
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn primary" id="ab-gem-save">Save Key</button>
+          <a href="gemini-api-guide.html" target="_blank" rel="noopener" class="btn primary">📖 Visual Guide (30s)</a>
           <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="btn">🔑 Get Free Gemini Key →</a>
           <button type="button" class="btn danger" id="ab-reset-btn">Reset Demo Data</button>
         </div>
         <div id="ab-set-msg" class="sub" style="margin-top:8px;"></div>
       </div>
+      ${(window.isPlayStoreBuild || (document.referrer || '').includes('android-app://com.android.vending')) ? '' : `
+      <div class="card" style="margin-top:12px;">
+        <h3>🔄 App Updates</h3>
+        <p class="sub">Download the latest AuraBusiness Android APK directly or refresh web app cache. (Automatically hidden in Google Play builds.)</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="https://github.com/e30khan-a11y/aurabusiness/releases/latest" target="_blank" rel="noopener" class="btn primary" style="text-decoration:none;">⬇️ Download Latest APK</a>
+          <button type="button" class="btn" id="ab-refresh-cache-btn">🔄 Refresh Web Cache</button>
+        </div>
+      </div>`}
     `;
+    $('ab-refresh-cache-btn')?.addEventListener('click', () => {
+      if ('caches' in window) caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).then(() => location.reload());
+      else location.reload();
+    });
     $('ab-gem-save').onclick = () => {
       localStorage.setItem(GEMINI_KEY, $('ab-gem-key').value.trim());
       $('ab-set-msg').textContent = '✓ Saved locally!';
@@ -1077,14 +1091,22 @@
           uBtn.style.padding = '6px 9px';
         }
       }
-      if ($('ab-acc-status')) $('ab-acc-status').textContent = email ? `Signed in as ${email}` : 'Sign in with Google (Gmail) to link your business profile and subscription.';
-      if ($('ab-acc-signout')) $('ab-acc-signout').style.display = email ? 'inline-flex' : 'none';
+      if ($('ab-acc-status')) $('ab-acc-status').textContent = email ? `Signed in as ${email}` : 'Sign in with Google or Email to link your business profile and subscription.';
+      if ($('ab-acc-signedout')) $('ab-acc-signedout').style.display = email ? 'none' : 'flex';
+      if ($('ab-acc-signedin')) $('ab-acc-signedin').style.display = email ? 'flex' : 'none';
+      if ($('ab-prof-name') && email) $('ab-prof-name').value = fullName || email.split('@')[0];
+      if ($('ab-prof-avatar-prev') && email) {
+        const initials = (fullName || email.split('@')[0]).split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'U';
+        $('ab-prof-avatar-prev').innerHTML = pic
+          ? `<img src="${esc(pic)}" style="width:100%;height:100%;object-fit:cover;" />`
+          : esc(initials);
+      }
       if ($('ab-sub-status-banner')) {
         $('ab-sub-status-banner').innerHTML = isVip
-          ? '<span>👑 <strong>VIP Unlimited Active</strong> — All Pro features unlocked!</span><span class="badge ok">Active</span>'
-          : '<span>🔒 <strong>Free Preview</strong> — Start 1-Month Free Trial or redeem code.</span><span class="badge warn">Locked</span>';
+          ? '<span>👑 <strong>Lifetime VIP Active</strong> — All Pro features unlocked forever!</span><span class="badge ok">Lifetime</span>'
+          : '<span>🆓 <strong>Free Forever Active</strong> — Upgrade to Pro ($10/yr or $20 Lifetime) for AI &amp; Exports.</span><span class="badge warn">Free</span>';
       }
-      if ($('ab-pricing-btn')) $('ab-pricing-btn').textContent = isVip ? '👑 VIP Active (Unlocked)' : '👑 1st Mo Free · $5/mo or $40/yr';
+      if ($('ab-pricing-btn')) $('ab-pricing-btn').textContent = isVip ? '👑 Lifetime VIP Active' : '👑 $10/yr · $20 Lifetime';
     };
     applyDisplayPrefs();
     syncSubAndUserUI();
@@ -1120,19 +1142,50 @@
     });
     $('ab-user-btn')?.addEventListener('click', () => { syncSubAndUserUI(); $('ab-account-modal').classList.add('open'); });
     $('ab-acc-close')?.addEventListener('click', () => $('ab-account-modal').classList.remove('open'));
+    const showAccMsg = (msg, isErr) => {
+      const el = $('ab-acc-msg');
+      if (!el) return;
+      el.style.display = 'block';
+      el.style.background = isErr ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.14)';
+      el.style.color = isErr ? '#fca5a5' : '#6ee7b7';
+      el.textContent = msg;
+    };
+    const resizeAbAvatar = (file) => new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onerror = () => reject(new Error('Could not read file'));
+      r.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image'));
+        img.onload = () => {
+          const s = 180, c = document.createElement('canvas');
+          c.width = s; c.height = s;
+          const ctx = c.getContext('2d');
+          const m = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+          resolve(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
     const applyGoogleSession = (session) => {
       if (session && session.user && session.user.email) {
         const meta = session.user.user_metadata || {};
         localStorage.setItem(USER_EMAIL_KEY, session.user.email);
-        localStorage.setItem(USER_AVATAR_KEY, meta.avatar_url || meta.picture || '');
-        localStorage.setItem(USER_NAME_KEY, meta.full_name || meta.name || '');
+        if (!localStorage.getItem(USER_AVATAR_KEY)) localStorage.setItem(USER_AVATAR_KEY, meta.avatar_url || meta.picture || '');
+        if (!localStorage.getItem(USER_NAME_KEY)) localStorage.setItem(USER_NAME_KEY, meta.full_name || meta.name || '');
         syncSubAndUserUI();
-        $('ab-account-modal')?.classList.remove('open');
       }
     };
     if (abSupabase) {
       abSupabase.auth.getSession().then(({ data }) => { if (data && data.session) applyGoogleSession(data.session); }).catch(() => {});
-      abSupabase.auth.onAuthStateChange((_ev, session) => { if (session) applyGoogleSession(session); });
+      abSupabase.auth.onAuthStateChange((ev, session) => {
+        if (session) applyGoogleSession(session);
+        if (ev === 'PASSWORD_RECOVERY') {
+          $('ab-account-modal')?.classList.add('open');
+          setTimeout(() => $('ab-new-pass-1')?.focus(), 100);
+        }
+      });
       const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
       if (isNativeApp && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
         window.Capacitor.Plugins.App.addListener('appUrlOpen', async (event) => {
@@ -1183,12 +1236,85 @@
       });
       if (error) alert(error.message);
     });
+    $('ab-email-signin')?.addEventListener('click', async () => {
+      if (!abSupabase) return showAccMsg('Auth SDK is loading — please try again.', true);
+      const email = ($('ab-auth-email')?.value || '').trim();
+      const password = $('ab-auth-pass')?.value || '';
+      if (!email || password.length < 6) return showAccMsg('Enter a valid email and password (min 6 characters).', true);
+      const { data: si, error: siErr } = await abSupabase.auth.signInWithPassword({ email, password });
+      if (!siErr && si && si.session) {
+        applyGoogleSession(si.session);
+        $('ab-account-modal')?.classList.remove('open');
+        return;
+      }
+      const { data: su, error: suErr } = await abSupabase.auth.signUp({
+        email, password,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+      if (suErr) return showAccMsg(suErr.message || siErr?.message || 'Authentication failed.', true);
+      if (su && su.session) {
+        applyGoogleSession(su.session);
+        $('ab-account-modal')?.classList.remove('open');
+      } else {
+        showAccMsg('✓ Account created! Check your email inbox to confirm your address.', false);
+      }
+    });
+    $('ab-forgot-pass-btn')?.addEventListener('click', async () => {
+      if (!abSupabase) return;
+      const email = ($('ab-auth-email')?.value || '').trim();
+      if (!email || !email.includes('@')) return showAccMsg('Enter your email above first, then click Forgot password.', true);
+      const { error } = await abSupabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+      if (error) return showAccMsg(error.message, true);
+      showAccMsg('✓ Password reset link sent! Check your email inbox.', false);
+    });
+    $('ab-prof-avatar-btn')?.addEventListener('click', () => $('ab-prof-avatar-file')?.click());
+    $('ab-prof-avatar-file')?.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const dataUrl = await resizeAbAvatar(f);
+        localStorage.setItem(USER_AVATAR_KEY, dataUrl);
+        syncSubAndUserUI();
+        showAccMsg('✓ Profile photo updated & cached.', false);
+      } catch (err) { showAccMsg(err.message, true); }
+    });
+    $('ab-prof-avatar-clear')?.addEventListener('click', () => {
+      localStorage.removeItem(USER_AVATAR_KEY);
+      syncSubAndUserUI();
+    });
+    $('ab-prof-save')?.addEventListener('click', async () => {
+      const name = ($('ab-prof-name')?.value || '').trim();
+      if (!name) return showAccMsg('Enter a display name.', true);
+      localStorage.setItem(USER_NAME_KEY, name);
+      if (abSupabase) await abSupabase.auth.updateUser({ data: { full_name: name, name } }).catch(() => {});
+      syncSubAndUserUI();
+      showAccMsg('✓ Profile saved.', false);
+    });
+    $('ab-change-pass-btn')?.addEventListener('click', async () => {
+      if (!abSupabase) return;
+      const p1 = $('ab-new-pass-1')?.value || '';
+      const p2 = $('ab-new-pass-2')?.value || '';
+      if (p1.length < 6) return showAccMsg('Password must be at least 6 characters.', true);
+      if (p1 !== p2) return showAccMsg('Passwords do not match.', true);
+      const { error } = await abSupabase.auth.updateUser({ password: p1 });
+      if (error) return showAccMsg(error.message, true);
+      if ($('ab-new-pass-1')) $('ab-new-pass-1').value = '';
+      if ($('ab-new-pass-2')) $('ab-new-pass-2').value = '';
+      showAccMsg('✓ Password updated successfully.', false);
+    });
     $('ab-acc-signout')?.addEventListener('click', async () => {
       if (abSupabase) await abSupabase.auth.signOut().catch(() => {});
       localStorage.removeItem(USER_EMAIL_KEY);
       localStorage.removeItem(USER_AVATAR_KEY);
       localStorage.removeItem(USER_NAME_KEY);
       syncSubAndUserUI();
+    });
+    $('ab-acc-delete')?.addEventListener('click', async () => {
+      const txt = prompt('Type DELETE to erase all local AuraBusiness data and sign out:');
+      if (String(txt || '').trim().toUpperCase() !== 'DELETE') return;
+      if (abSupabase) await abSupabase.auth.signOut().catch(() => {});
+      [USER_EMAIL_KEY, USER_AVATAR_KEY, USER_NAME_KEY, DATA_KEY, VIP_KEY].forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} });
+      location.reload();
     });
     $('ab-promo-apply')?.addEventListener('click', () => {
       const code = ($('ab-promo-input')?.value || '').trim().toLowerCase();
@@ -1208,11 +1334,26 @@
     });
     $('ab-mobile-mode')?.addEventListener('change', (e) => selectMode(e.target.value));
     $('ab-pm-close').onclick = () => $('ab-pricing-modal').classList.remove('open');
-    $('ab-pay-monthly').onclick = () => { if (STRIPE_LINKS.monthly) window.location.href = STRIPE_LINKS.monthly; };
-    $('ab-pay-yearly').onclick = () => {
-      if (STRIPE_LINKS.yearly) window.location.href = STRIPE_LINKS.yearly;
-      else alert('Paste your $40/yr Stripe Payment Link into business.js (STRIPE_LINKS.yearly)!');
+    const startBusinessCheckout = (cycle) => {
+      const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+      const productId = cycle === 'lifetime' ? 'aura_business_lifetime' : 'aura_business_yearly';
+      if (isNativeApp) {
+        if (window.AuraPlayBilling && typeof window.AuraPlayBilling.purchase === 'function') {
+          window.AuraPlayBilling.purchase(productId);
+        } else {
+          alert(`Google Play Billing ready (${productId}). Live purchases activate once published on Play Store.`);
+        }
+        return;
+      }
+      const base = cycle === 'lifetime' ? STRIPE_LINKS.lifetime : STRIPE_LINKS.yearly;
+      if (base) {
+        const email = (localStorage.getItem(USER_EMAIL_KEY) || '').trim();
+        window.location.href = email ? `${base}?prefilled_email=${encodeURIComponent(email)}` : base;
+      }
     };
+    $('ab-pay-yearly').onclick = () => startBusinessCheckout('yearly');
+    $('ab-pay-lifetime')?.addEventListener('click', () => startBusinessCheckout('lifetime'));
+    $('ab-pay-monthly')?.addEventListener('click', () => startBusinessCheckout('lifetime'));
     $('ab-lang-select').onchange = (e) => { localStorage.setItem('aurastock_lang', e.target.value); renderActiveTab(); };
     window.addEventListener('aura:country-changed', () => {
       const nc = G().getActiveCountry();
