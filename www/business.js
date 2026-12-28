@@ -1010,13 +1010,54 @@
       ${(window.isPlayStoreBuild || (document.referrer || '').includes('android-app://com.android.vending')) ? '' : `
       <div class="card" style="margin-top:12px;">
         <h3>🔄 App Updates</h3>
-        <p class="sub">Download the latest AuraBusiness Android APK directly or refresh web app cache. (Automatically hidden in Google Play builds.)</p>
+        <p class="sub">Check, download &amp; install the latest AuraBusiness Android APK directly inside the app. (Automatically hidden in Google Play builds.)</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a href="https://github.com/e30khan-a11y/aurabusiness/releases/latest" target="_blank" rel="noopener" class="btn primary" style="text-decoration:none;">⬇️ Download Latest APK</a>
-          <button type="button" class="btn" id="ab-refresh-cache-btn">🔄 Refresh Web Cache</button>
+          <button type="button" class="btn primary" id="ab-check-update-btn">🔄 Check for Update</button>
+          <button type="button" class="btn" id="ab-dl-apk-btn">⬇️ Download &amp; Install APK</button>
+          <button type="button" class="btn" id="ab-refresh-cache-btn">♻️ Refresh Web Cache</button>
+        </div>
+        <div id="ab-update-status" class="sub" style="margin-top:8px;color:#38bdf8;"></div>
+        <div id="ab-update-bar-wrap" style="display:none;margin-top:6px;height:6px;border-radius:999px;background:rgba(148,163,184,0.2);overflow:hidden;">
+          <div id="ab-update-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#ef4444,#f87171);transition:width 0.2s;"></div>
         </div>
       </div>`}
     `;
+    window.auraOnUpdateProgress = (msg, pct) => {
+      const s = $('ab-update-status');
+      const bw = $('ab-update-bar-wrap');
+      const b = $('ab-update-bar');
+      if (s) s.textContent = msg || '';
+      if (bw && b) {
+        if (typeof pct === 'number' && pct >= 0) {
+          bw.style.display = 'block';
+          b.style.width = Math.min(100, pct) + '%';
+        } else {
+          bw.style.display = 'none';
+        }
+      }
+    };
+    $('ab-check-update-btn')?.addEventListener('click', () => {
+      if (window.AuraBusinessNative && typeof window.AuraBusinessNative.checkForUpdate === 'function') {
+        window.auraOnUpdateProgress('Checking for AuraBusiness updates...', -1);
+        window.AuraBusinessNative.checkForUpdate();
+        return;
+      }
+      if ('caches' in window) caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).then(() => location.reload());
+      else location.reload();
+    });
+    $('ab-dl-apk-btn')?.addEventListener('click', () => {
+      if (window.AuraBusinessNative && typeof window.AuraBusinessNative.downloadLatestApk === 'function') {
+        window.auraOnUpdateProgress('Starting direct download...', 0);
+        window.AuraBusinessNative.downloadLatestApk();
+        return;
+      }
+      if (window.AuraBusinessNative && typeof window.AuraBusinessNative.checkForUpdate === 'function') {
+        window.auraOnUpdateProgress('Checking & downloading update...', -1);
+        window.AuraBusinessNative.checkForUpdate();
+        return;
+      }
+      window.open('https://github.com/e30khan-a11y/aurabusiness/releases/latest', '_blank', 'noopener');
+    });
     $('ab-refresh-cache-btn')?.addEventListener('click', () => {
       if ('caches' in window) caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).then(() => location.reload());
       else location.reload();
